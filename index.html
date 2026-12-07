@@ -1,0 +1,3076 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>3D 肌群互動 × 閉環 AI 智慧重訓教練系統</title>
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --border: #e2e8f0;
+    --text: #0f172a;
+    --muted: #475569;
+    --primary: #2563eb;
+    --primary-hover: #1d4ed8;
+    --secondary-bg: #f8fafc;
+    --secondary-border: #cbd5e1;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", "PingFang TC", sans-serif; }
+  body { background: var(--bg); color: var(--text); min-height: 100vh; padding: 16px; }
+  .app-container { max-width: 1500px; margin: 0 auto; }
+
+  /* Hero Banner */
+  .hero-banner {
+    background: linear-gradient(125deg, #0f172a 0%, #1e3a8a 58%, #0369a1 100%);
+    border-radius: 18px;
+    padding: 20px 26px;
+    color: #f8fafc;
+    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.16);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .hero-title { font-size: 24px; font-weight: 800; letter-spacing: -0.3px; color: #ffffff; margin-bottom: 5px; }
+  .hero-sub { font-size: 14.5px; color: #cbd5e1; }
+  .hero-pills { display: flex; gap: 8px; flex-wrap: wrap; }
+  .hero-pill {
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    color: #e0f2fe;
+    padding: 5px 13px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    backdrop-filter: blur(6px);
+  }
+
+  /* KPI Grid */
+  .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin: 4px 0 14px 0; }
+  .kpi-card {
+    background: linear-gradient(145deg, #ffffff 0%, #f8fafc 100%);
+    border: 1px solid #e2e8f0;
+    border-radius: 15px;
+    padding: 16px 18px;
+    box-shadow: 0 3px 10px rgba(15, 23, 42, 0.05);
+    transition: transform 0.15s ease;
+  }
+  .kpi-card:hover { transform: translateY(-1px); }
+  .kpi-title { font-size: 14px; color: #475569; font-weight: 700; margin-bottom: 6px; }
+  .kpi-value { font-size: 27px; color: #0f172a; font-weight: 800; line-height: 1.2; }
+  .kpi-sub { font-size: 13.5px; color: #2563eb; margin-top: 6px; font-weight: 600; }
+
+  /* Progress Card */
+  .progress-card {
+    background: linear-gradient(135deg, #ffffff 0%, #f1f5f9 100%);
+    border: 1px solid #cbd5e1;
+    border-radius: 15px;
+    padding: 15px 20px;
+    margin-bottom: 16px;
+    box-shadow: 0 3px 12px rgba(15, 23, 42, 0.05);
+  }
+  .prog-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 9px; }
+  .prog-title { font-size: 15.5px; font-weight: 800; color: #0f172a; }
+  .prog-meta { font-size: 14.5px; font-weight: 800; color: #2563eb; }
+  .prog-track { width: 100%; height: 16px; background: #e2e8f0; border-radius: 999px; overflow: hidden; display: flex; position: relative; }
+  .prog-fill-saved { height: 100%; background: linear-gradient(90deg, #2563eb 0%, #0ea5e9 100%); transition: width 0.4s ease; }
+  .prog-fill-saved.done { background: linear-gradient(90deg, #16a34a 0%, #10b981 100%); }
+  .prog-fill-pending {
+    height: 100%;
+    background: repeating-linear-gradient(45deg, #38bdf8, #38bdf8 6px, #7dd3fc 6px, #7dd3fc 12px);
+    transition: width 0.4s ease;
+  }
+  .prog-foot { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 8px; font-size: 13.5px; color: #334155; font-weight: 600; }
+
+  /* Tabs */
+  .tabs-nav {
+    display: flex;
+    gap: 8px;
+    border-bottom: 2px solid #cbd5e1;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+  .tab-btn {
+    background: transparent;
+    border: none;
+    border-bottom: 3px solid transparent;
+    padding: 11px 20px;
+    font-size: 15.5px;
+    font-weight: 800;
+    color: #475569;
+    cursor: pointer;
+    margin-bottom: -2px;
+    border-radius: 10px 10px 0 0;
+    transition: all 0.15s ease;
+  }
+  .tab-btn:hover { background: rgba(37, 99, 235, 0.06); color: #1e293b; }
+  .tab-btn.active { color: #2563eb; border-bottom-color: #2563eb; background: #ffffff; }
+  .tab-pane { display: none; }
+  .tab-pane.active { display: block; }
+
+  /* Layout Grids */
+  .tab1-grid { display: grid; grid-template-columns: minmax(360px, 5fr) minmax(520px, 7fr); gap: 16px; align-items: stretch; margin-bottom: 14px; }
+  .tab2-charts-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 14px; }
+  .tab3-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+  .panel-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 16px 18px;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+  }
+  .left-equal-panel {
+    min-height: 940px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .sec-heading { font-size: 15px; font-weight: 800; color: #0f172a; margin: 2px 0 6px 0; display: flex; align-items: center; gap: 6px; }
+
+  /* Form Controls */
+  .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 8px; }
+  .field label { font-size: 13px; font-weight: 700; color: #334155; }
+  .input-ctrl, .select-ctrl {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    font-size: 14px;
+    color: #0f172a;
+    background: #ffffff;
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .input-ctrl:focus, .select-ctrl:focus { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12); }
+  .input-ctrl[readonly] { background: #f8fafc; color: #334155; }
+  .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+  .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn-row > button { flex: 1; min-width: 90px; }
+
+  .cb-grid { display: flex; flex-wrap: wrap; gap: 6px; }
+  .cb-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 9px;
+    background: #f8fafc;
+    font-size: 13px;
+    font-weight: 600;
+    color: #334155;
+    cursor: pointer;
+    user-select: none;
+    transition: all 0.12s;
+  }
+  .cb-pill:hover { border-color: #38bdf8; }
+  .cb-pill input { accent-color: #2563eb; cursor: pointer; }
+  .cb-pill.checked { background: #e0f2fe; border-color: #0284c7; color: #0c4a6e; }
+
+  .slider-head { display: flex; justify-content: space-between; align-items: center; }
+  .slider-badge { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; padding: 2px 9px; border-radius: 999px; font-size: 13px; font-weight: 800; }
+  input[type="range"] { width: 100%; accent-color: #2563eb; cursor: pointer; }
+
+  /* Buttons */
+  .btn {
+    border: 1px solid var(--secondary-border);
+    background: #ffffff;
+    color: #1e293b;
+    border-radius: 10px;
+    padding: 9px 14px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+  }
+  .btn:hover { background: #f1f5f9; border-color: #94a3b8; }
+  .btn-sm { padding: 7px 10px; font-size: 13px; }
+  .btn-primary { background: linear-gradient(135deg, #2563eb, #1d4ed8); color: #ffffff; border-color: #1d4ed8; }
+  .btn-primary:hover { background: linear-gradient(135deg, #1d4ed8, #1e40af); border-color: #1e40af; }
+  .btn-secondary { background: linear-gradient(135deg, #0f172a, #1e293b); color: #ffffff; border-color: #0f172a; }
+  .btn-secondary:hover { background: linear-gradient(135deg, #1e293b, #334155); }
+  .btn-danger { color: #b91c1c; border-color: #fecaca; background: #fef2f2; }
+  .btn-danger:hover { background: #fee2e2; border-color: #fca5a5; }
+
+  /* Status Box & Tables */
+  .status-bar {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-left: 4px solid #2563eb;
+    border-radius: 12px;
+    padding: 11px 15px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #1e293b;
+    margin-bottom: 14px;
+  }
+  .table-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 14px 16px;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    margin-bottom: 14px;
+  }
+  .table-title { font-size: 14.5px; font-weight: 800; color: #0f172a; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+  .table-wrap { overflow-x: auto; }
+  table.data-table { width: 100%; border-collapse: collapse; font-size: 13.8px; }
+  table.data-table th {
+    background: #f8fafc;
+    color: #334155;
+    font-weight: 800;
+    text-align: left;
+    padding: 9px 10px;
+    border-bottom: 2px solid #e2e8f0;
+    white-space: nowrap;
+  }
+  table.data-table td {
+    padding: 8px 10px;
+    border-bottom: 1px solid #f1f5f9;
+    color: #0f172a;
+    white-space: nowrap;
+  }
+  table.data-table tbody tr:hover { background: #f8fafc; }
+  .empty-row { text-align: center !important; color: #94a3b8 !important; padding: 20px !important; font-style: italic; }
+
+  /* 3D Anatomy Module (Embedded Directly - Zero Iframe Flicker) */
+  .viewer-shell {
+    background: radial-gradient(circle at 28% 18%, #162440 0%, #070c18 80%);
+    color: #e2e8f0;
+    height: 940px;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.16);
+    display: flex;
+    flex-direction: column;
+  }
+  .v-top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    background: rgba(10, 16, 30, 0.95);
+    border-bottom: 1px solid rgba(148, 163, 184, 0.22);
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .v-title-wrap { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .v-title-wrap h3 { font-size: 16.5px; font-weight: 800; color: #f8fafc; }
+  .v-badge {
+    font-size: 12.5px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: rgba(56, 189, 248, 0.16);
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    color: #7dd3fc;
+    font-weight: 700;
+  }
+  .v-ctrl-group { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .v-mode-switch {
+    display: inline-flex;
+    background: rgba(30, 41, 59, 0.95);
+    border-radius: 10px;
+    padding: 3px;
+    border: 1px solid rgba(148, 163, 184, 0.3);
+  }
+  .v-mode-btn {
+    background: transparent;
+    color: #cbd5e1;
+    border: none;
+    border-radius: 8px;
+    padding: 5px 11px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .v-mode-btn.on-focus { background: linear-gradient(135deg, #eab308, #f59e0b); color: #0f172a; }
+  .v-mode-btn.on-heat { background: linear-gradient(135deg, #ef4444, #f97316); color: #ffffff; }
+  .v-mode-btn.on-recovery { background: linear-gradient(135deg, #16a34a, #10b981); color: #ffffff; }
+  .v-hl-btn {
+    background: rgba(30, 41, 59, 0.95);
+    color: #cbd5e1;
+    border: 1px solid rgba(148, 163, 184, 0.35);
+    border-radius: 9px;
+    padding: 6px 11px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .v-hl-btn.on { background: rgba(250, 204, 21, 0.22); border-color: #fde047; color: #fef08a; }
+  .v-hl-btn.off { background: rgba(51, 65, 85, 0.9); border-color: #64748b; color: #e2e8f0; }
+  .v-cam-btn {
+    background: rgba(30, 41, 59, 0.92);
+    color: #e2e8f0;
+    border: 1px solid rgba(148, 163, 184, 0.28);
+    border-radius: 8px;
+    padding: 5px 10px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .v-cam-btn:hover, .v-cam-btn.on { background: #2563eb; color: #ffffff; border-color: #60a5fa; }
+  .v-main-stage { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+  .v-canvas-wrap { position: relative; width: 100%; height: 415px; flex-shrink: 0; overflow: hidden; cursor: grab; }
+  .v-canvas-wrap:active { cursor: grabbing; }
+  #canvas3d { width: 100%; height: 100%; display: block; }
+  .v-hover-tip {
+    position: absolute;
+    pointer-events: none;
+    background: rgba(10, 16, 30, 0.96);
+    border: 1px solid #38bdf8;
+    color: #f8fafc;
+    padding: 6px 12px;
+    border-radius: 10px;
+    font-size: 13.5px;
+    font-weight: 700;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.48);
+    display: none;
+    z-index: 20;
+    white-space: nowrap;
+  }
+  .v-hint-overlay {
+    position: absolute;
+    left: 12px;
+    bottom: 10px;
+    font-size: 12.5px;
+    color: #cbd5e1;
+    background: rgba(10, 16, 30, 0.86);
+    padding: 5px 11px;
+    border-radius: 8px;
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    pointer-events: none;
+    font-weight: 600;
+  }
+  .v-legend-bar {
+    position: absolute;
+    right: 12px;
+    bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 12.5px;
+    color: #e2e8f0;
+    background: rgba(10, 16, 30, 0.88);
+    padding: 5px 11px;
+    border-radius: 9px;
+    border: 1px solid rgba(148, 163, 184, 0.28);
+    font-weight: 600;
+  }
+  .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; margin-right: 4px; }
+  .dot-p { background: #ffe600; box-shadow: 0 0 8px #ffe600; }
+  .dot-s { background: #00f5ff; box-shadow: 0 0 8px #00f5ff; }
+  .dot-g { background: #22c55e; }
+  .dot-a { background: #f59e0b; }
+  .dot-r { background: #ef4444; }
+  .grad-strip { width: 60px; height: 8px; border-radius: 99px; background: linear-gradient(90deg, #475569 0%, #38bdf8 35%, #f59e0b 70%, #ef4444 100%); }
+
+  .v-info-panel {
+    background: rgba(12, 19, 36, 0.92);
+    border-top: 1px solid rgba(148, 163, 184, 0.22);
+    padding: 12px 15px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    overflow-y: auto;
+  }
+  .v-top-callout {
+    background: linear-gradient(135deg, rgba(234, 179, 8, 0.14), rgba(6, 182, 212, 0.12));
+    border: 1px solid rgba(250, 204, 21, 0.45);
+    border-radius: 10px;
+    padding: 7px 12px;
+    font-size: 13px;
+    line-height: 1.42;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .v-top-callout.rec-banner {
+    background: linear-gradient(135deg, rgba(22, 163, 74, 0.17), rgba(16, 185, 129, 0.11));
+    border-color: rgba(52, 211, 153, 0.48);
+  }
+  .v-muscle-chips { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+  .m-chip {
+    background: rgba(30, 41, 59, 0.92);
+    border: 1px solid rgba(148, 163, 184, 0.28);
+    color: #e2e8f0;
+    border-radius: 9px;
+    padding: 6px 4px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .m-chip:hover { border-color: #38bdf8; color: #fff; }
+  .m-chip.is-primary { border-color: #ffe600; color: #fef08a; }
+  .m-chip.is-secondary { border-color: #00f5ff; color: #67e8f9; }
+  .m-chip.selected { background: linear-gradient(135deg, #2563eb, #0284c7); border-color: #ffffff; color: #ffffff; }
+  .v-card-box {
+    background: rgba(30, 41, 59, 0.68);
+    border: 1px solid rgba(148, 163, 184, 0.24);
+    border-radius: 13px;
+    padding: 11px 14px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .m-title-row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .m-title-left { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  .m-title { font-size: 18px; font-weight: 800; color: #f8fafc; }
+  .role-pill { font-size: 11.5px; padding: 2px 9px; border-radius: 999px; font-weight: 800; }
+  .role-p { background: #ffe600; color: #0f172a; }
+  .role-s { background: #00f5ff; color: #0f172a; }
+  .m-en { font-size: 12.2px; color: #38bdf8; font-weight: 600; }
+  .bento-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .bento-tile { background: rgba(15, 23, 42, 0.76); border: 1px solid rgba(148, 163, 184, 0.18); border-radius: 10px; padding: 8px 11px; }
+  .rec-top { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; font-weight: 700; margin-bottom: 5px; gap: 4px; flex-wrap: wrap; }
+  .rec-track { width: 100%; height: 8px; background: #1e293b; border-radius: 99px; overflow: hidden; }
+  .rec-fill { height: 100%; border-radius: 99px; }
+  .rec-sub { font-size: 12px; color: #cbd5e1; margin-top: 5px; line-height: 1.4; }
+  .stat-inline { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-top: 3px; flex-wrap: wrap; }
+  .stat-big { font-size: 18px; font-weight: 800; color: #f8fafc; }
+  .stat-badge { font-size: 13px; font-weight: 800; }
+  .sec-lbl { font-size: 12.5px; font-weight: 800; color: #7dd3fc; margin-bottom: 3px; }
+  .sec-txt { font-size: 12.8px; line-height: 1.46; color: #e2e8f0; }
+  .ex-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 3px; }
+  .ex-tag { font-size: 12px; background: rgba(37, 99, 235, 0.28); border: 1px solid rgba(96, 165, 250, 0.45); color: #dbeafe; padding: 2px 9px; border-radius: 999px; font-weight: 600; }
+  .tip-box { font-size: 12.5px; line-height: 1.45; color: #fef08a; background: rgba(234, 179, 8, 0.11); border: 1px solid rgba(250, 204, 21, 0.34); border-radius: 10px; padding: 8px 11px; }
+
+  /* Calendar Heatmap */
+  .cal-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 18px 22px;
+    box-shadow: 0 3px 12px rgba(15, 23, 42, 0.05);
+    margin: 8px 0 16px 0;
+  }
+  .cal-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+  .cal-title { font-size: 16.5px; font-weight: 800; color: #0f172a; }
+  .cal-stats { display: flex; gap: 16px; flex-wrap: wrap; font-size: 14px; color: #475569; font-weight: 600; }
+  .cal-stats b { color: #0f172a; font-weight: 800; }
+  .cal-table-wrap { overflow-x: auto; }
+  .cal-matrix { display: grid; grid-template-columns: 118px repeat(7, minmax(64px, 1fr)); gap: 6px; align-items: center; }
+  .cal-dow-head { text-align: center; font-size: 13.5px; font-weight: 800; color: #334155; padding: 6px 4px; background: #f1f5f9; border-radius: 8px; }
+  .cal-dow-corner { text-align: center; font-size: 12.5px; font-weight: 700; color: #64748b; padding: 6px 4px; }
+  .cal-wk-row-lbl { font-size: 12.5px; color: #475569; font-weight: 700; text-align: right; padding-right: 8px; white-space: nowrap; }
+  .cal-day-cell {
+    height: 32px;
+    border-radius: 7px;
+    border: 1px solid rgba(15, 23, 42, 0.09);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+    cursor: default;
+  }
+  .cal-day-cell:hover { transform: translateY(-1px); box-shadow: 0 3px 8px rgba(15, 23, 42, 0.16); border-color: #0f172a; }
+  .cal-day-cell.is-today { outline: 2.5px solid #2563eb; outline-offset: 1px; }
+  .cal-legend { display: flex; align-items: center; justify-content: flex-end; gap: 6px; margin-top: 12px; font-size: 13px; color: #475569; font-weight: 600; flex-wrap: wrap; }
+  .cal-leg-box { width: 15px; height: 15px; border-radius: 3px; border: 1px solid rgba(15, 23, 42, 0.08); }
+
+  /* Charts & Accordion */
+  .chart-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 12px 14px; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04); }
+  details.accordion {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 12px 16px;
+    margin-top: 14px;
+  }
+  details.accordion summary { font-size: 14.5px; font-weight: 800; color: #0f172a; cursor: pointer; user-select: none; }
+  details.accordion[open] summary { margin-bottom: 12px; }
+
+  /* AI Coach & Chat */
+  .md-box {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 14px 16px;
+    font-size: 14px;
+    line-height: 1.65;
+    color: #1e293b;
+    min-height: 170px;
+    margin: 10px 0;
+  }
+  .md-box h3 { font-size: 16px; font-weight: 800; color: #0f172a; margin-bottom: 8px; }
+  .md-box p { margin-bottom: 8px; }
+  .md-box ul, .md-box ol { padding-left: 20px; margin-bottom: 8px; }
+  .md-box li { margin-bottom: 4px; }
+  .md-box code { background: #e2e8f0; padding: 1px 6px; border-radius: 5px; font-size: 13px; }
+  .md-box blockquote { border-left: 3px solid #2563eb; padding-left: 10px; color: #475569; margin-bottom: 8px; }
+
+  .chat-window {
+    height: 380px;
+    overflow-y: auto;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .chat-msg { max-width: 88%; padding: 10px 14px; border-radius: 14px; font-size: 13.8px; line-height: 1.58; }
+  .chat-msg.user { align-self: flex-end; background: #2563eb; color: #ffffff; border-bottom-right-radius: 4px; }
+  .chat-msg.assistant { align-self: flex-start; background: #ffffff; color: #0f172a; border: 1px solid #e2e8f0; border-bottom-left-radius: 4px; }
+  .chat-msg.assistant h3 { font-size: 14.8px; font-weight: 800; margin-bottom: 5px; color: #0f172a; }
+  .chat-msg.assistant ul, .chat-msg.assistant ol { padding-left: 18px; margin: 5px 0; }
+  .chat-msg.assistant code { background: #f1f5f9; padding: 1px 5px; border-radius: 4px; }
+  .chat-input-row { display: flex; gap: 8px; margin-bottom: 8px; }
+  .chat-input-row input { flex: 1; }
+  .sync-row { display: flex; gap: 12px; align-items: stretch; margin-bottom: 12px; flex-wrap: wrap; }
+  .sync-row .btn { flex: 0 0 auto; }
+  .sync-row .input-ctrl { flex: 1; min-width: 260px; }
+
+  @media (max-width: 1024px) {
+    .tab1-grid, .tab2-charts-2col, .tab3-grid { grid-template-columns: 1fr; }
+    .left-equal-panel { min-height: auto; }
+    .viewer-shell { height: auto; min-height: 820px; }
+  }
+  @media (max-width: 768px) {
+    body { padding: 10px; }
+    .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .v-muscle-chips { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .bento-2col { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="app-container">
+  <!-- Hero Banner -->
+  <div class="hero-banner">
+    <div>
+      <div class="hero-title">🏋️ 3D 肌群互動 × 閉環 AI 智慧重訓教練系統</div>
+      <div class="hero-sub">複合動作多肌群 3D 視覺化 · 48h/72h 生理恢復監控 · 本日結算自動跨週 · 閉環 AI 自動排課</div>
+    </div>
+    <div class="hero-pills">
+      <span class="hero-pill">🧬 3D 解剖＋恢復視角</span>
+      <span class="hero-pill">🎯 超負荷進度條</span>
+      <span class="hero-pill">🗓️ 打卡熱力日曆</span>
+      <span class="hero-pill">🤖 免 API Key 智慧教練</span>
+    </div>
+  </div>
+
+  <!-- Top KPI + Weekly Overload Progress -->
+  <div id="kpiContainer"></div>
+
+  <!-- Tabs Navigation -->
+  <div class="tabs-nav">
+    <button class="tab-btn active" data-tab="tab1">🧬 今日訓練與 3D 肌肉模型</button>
+    <button class="tab-btn" data-tab="tab2">📈 跨週趨勢與打卡日曆</button>
+    <button class="tab-btn" data-tab="tab3">🤖 閉環 AI 教練與下週排課</button>
+  </div>
+
+  <!-- ==================== TAB 1 ==================== -->
+  <div class="tab-pane active" id="tab1">
+    <div class="tab1-grid">
+      <!-- Left Panel -->
+      <div class="panel-card left-equal-panel">
+        <div>
+          <div class="sec-heading">📅 1. 訓練日期與週期</div>
+          <div class="field">
+            <label for="trainDateInput">訓練日期 (YYYY-MM-DD)</label>
+            <input type="text" id="trainDateInput" class="input-ctrl" placeholder="2026-12-07" />
+          </div>
+          <div class="btn-row" style="margin-bottom:8px;">
+            <button class="btn btn-sm" id="btnDateToday">📅 今天</button>
+            <button class="btn btn-sm" id="btnDateNextDay">+1 天</button>
+            <button class="btn btn-sm" id="btnDateNextWeek">+7 天跨週</button>
+          </div>
+          <div class="field">
+            <label for="weekNoticeBox">所屬週次與跨週狀態</label>
+            <input type="text" id="weekNoticeBox" class="input-ctrl" readonly />
+          </div>
+        </div>
+
+        <div>
+          <div class="sec-heading">⚡ 2. 動作與複合肌群</div>
+          <div class="field">
+            <label for="quickSelect">常見動作快選</label>
+            <select id="quickSelect" class="select-ctrl"></select>
+          </div>
+          <div class="row-2">
+            <div class="field">
+              <label for="exInput">訓練動作名稱</label>
+              <input type="text" id="exInput" class="input-ctrl" value="平板槓鈴臥推" placeholder="例：硬舉、深蹲、臥推" />
+            </div>
+            <div class="field">
+              <label for="muscleSelect">🟡 主導肌群</label>
+              <select id="muscleSelect" class="select-ctrl"></select>
+            </div>
+          </div>
+          <div class="field">
+            <label>🩵 協同發力肌群（複合動作自動帶入）</label>
+            <div class="cb-grid" id="secondaryCheckboxes"></div>
+          </div>
+          <div class="row-3">
+            <div class="field">
+              <label for="weightInput">重量 (kg)</label>
+              <input type="number" id="weightInput" class="input-ctrl" value="70" min="0.5" step="0.5" />
+            </div>
+            <div class="field">
+              <label for="repsInput">次數</label>
+              <input type="number" id="repsInput" class="input-ctrl" value="8" min="1" step="1" />
+            </div>
+            <div class="field">
+              <label for="setsInput">組數</label>
+              <input type="number" id="setsInput" class="input-ctrl" value="4" min="1" step="1" />
+            </div>
+          </div>
+          <div class="field">
+            <div class="slider-head">
+              <label for="rpeSlider">🔥 RPE 自覺強度 (5~10)</label>
+              <span class="slider-badge" id="rpeValueBadge">8.0</span>
+            </div>
+            <input type="range" id="rpeSlider" min="5.0" max="10.0" step="0.5" value="8.0" />
+          </div>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <div class="btn-row">
+            <button class="btn btn-primary" id="btnAddEx">➕ 加入本日動作</button>
+            <button class="btn btn-secondary" id="btnSaveDay">💾 結算本日寫入趨勢</button>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-sm" id="btnSample">📋 範例課表</button>
+            <button class="btn btn-sm" id="btnDemoHist">🚀 載入 4 週歷程</button>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-sm" id="btnUndo">↩️ 刪除上筆</button>
+            <button class="btn btn-sm" id="btnClear">🧹 清空本日</button>
+            <button class="btn btn-sm btn-danger" id="btnReset">🔄 全部重置</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Panel: 3D Anatomy Viewer -->
+      <div class="viewer-shell">
+        <div class="v-top-bar">
+          <div class="v-title-wrap">
+            <h3>🧬 3D 肌群結構模型</h3>
+            <span class="v-badge" id="sourceBadge">尚未輸入動作</span>
+          </div>
+          <div class="v-ctrl-group">
+            <div class="v-mode-switch">
+              <button class="v-mode-btn" id="btnModeFocus">🎯 動作聚焦</button>
+              <button class="v-mode-btn" id="btnModeHeat">🔥 全身熱度</button>
+              <button class="v-mode-btn" id="btnModeRec">🔋 恢復狀態</button>
+            </div>
+            <button class="v-hl-btn" id="btnHighlightToggle">✨ 高亮：開</button>
+            <button class="v-cam-btn" id="btnFront">正面</button>
+            <button class="v-cam-btn" id="btnBack">背面</button>
+            <button class="v-cam-btn" id="btnSide">側面</button>
+            <button class="v-cam-btn on" id="btnAuto">🔄</button>
+          </div>
+        </div>
+        <div class="v-main-stage">
+          <div class="v-canvas-wrap" id="canvasWrap">
+            <canvas id="canvas3d"></canvas>
+            <div class="v-hover-tip" id="hoverTip"></div>
+            <div class="v-hint-overlay">🖱️ 拖曳 360°｜滾輪縮放｜點擊肌肉看解說</div>
+            <div class="v-legend-bar" id="legendBar"></div>
+          </div>
+          <div class="v-info-panel">
+            <div class="v-top-callout" id="topCallout"></div>
+            <div class="v-muscle-chips" id="muscleChips"></div>
+            <div class="v-card-box" id="infoCard"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Status Bar -->
+    <div class="status-bar" id="statusBox">
+      💡 左側選擇或輸入複合動作，右側 3D 模型即自動適應比例零失真顯示，並可切換「動作聚焦 / 全身熱度 / 恢復狀態」與關閉高亮！
+    </div>
+
+    <!-- Today's Table -->
+    <div class="table-card">
+      <div class="table-title">
+        <span>📋 今日已記錄動作明細（保留紀錄時間、主導／協同肌群、RPE 與 1RM）</span>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table" id="todayTable"></table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TAB 2 ==================== -->
+  <div class="tab-pane" id="tab2">
+    <div class="sync-row">
+      <button class="btn btn-primary" id="btnManualSync">🔄 手動更新跨週趨勢（依日期重算週期）</button>
+      <input type="text" id="syncStatusBox" class="input-ctrl" readonly />
+    </div>
+
+    <div id="calendarContainer"></div>
+
+    <div class="chart-card">
+      <div id="trendChart" style="width:100%; height:395px;"></div>
+    </div>
+
+    <div class="tab2-charts-2col">
+      <div class="chart-card">
+        <div id="muscleChart" style="width:100%; height:345px;"></div>
+      </div>
+      <div class="chart-card">
+        <div id="radarChart" style="width:100%; height:345px;"></div>
+      </div>
+    </div>
+
+    <details class="accordion">
+      <summary>🗂️ 查看完整歷史數據表（跨週彙整表 ＋ 每日結算時間明細）</summary>
+      <div style="margin-bottom:16px;">
+        <div class="table-title">
+          <span>📊 跨週訓練容量彙整表（週一～週日）</span>
+          <button class="btn btn-sm" id="btnExportWeekly">⬇️ 匯出週彙整 CSV</button>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table" id="weeklyTable"></table>
+        </div>
+      </div>
+      <div>
+        <div class="table-title">
+          <span>🗓️ 每日結算歷史明細（含結算時間戳記）</span>
+          <button class="btn btn-sm" id="btnExportDaily">⬇️ 匯出每日明細 CSV</button>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table" id="dailyTable"></table>
+        </div>
+      </div>
+    </details>
+  </div>
+
+  <!-- ==================== TAB 3 ==================== -->
+  <div class="tab-pane" id="tab3">
+    <div class="tab3-grid">
+      <!-- AI Diagnosis & Plan -->
+      <div class="panel-card">
+        <div class="sec-heading">✨ 1. 智慧診斷 ＋ 自動生成下週課表</div>
+        <div class="row-2" style="align-items:end; margin-bottom:10px;">
+          <div class="field" style="margin-bottom:0;">
+            <label for="goalSelect">目前訓練目標</label>
+            <select id="goalSelect" class="select-ctrl">
+              <option value="肌肥大增肌">肌肥大增肌</option>
+              <option value="最大肌力突破">最大肌力突破</option>
+              <option value="減脂維持期">減脂維持期</option>
+            </select>
+          </div>
+          <button class="btn btn-primary" id="btnGenAI" style="height:40px;">✨ 生成診斷與下週課表</button>
+        </div>
+        <button class="btn btn-secondary" id="btnImportPlan" style="width:100%; margin-bottom:10px;">⚡ 一鍵匯入 AI 建議課表到「今日訓練」</button>
+
+        <details class="accordion" style="margin-top:0; margin-bottom:10px; padding:10px 14px;">
+          <summary style="font-size:13.5px;">🔑 進階：選填 Gemini API Key（預設免 Key 即運作）</summary>
+          <div class="field" style="margin-bottom:0;">
+            <label for="apiKeyInput">Gemini API Key（選填，僅於本機瀏覽器呼叫，不會上傳儲存）</label>
+            <input type="password" id="apiKeyInput" class="input-ctrl" placeholder="留空即使用內建智慧教練引擎" autocomplete="off" />
+          </div>
+        </details>
+
+        <div class="md-box" id="aiOutput">
+          點擊 <b>「✨ 生成診斷與下週課表」</b>，系統將整合你的跨週趨勢、肌群恢復度與 RPE 疲勞狀態產出專屬處方。
+        </div>
+
+        <div class="field" style="margin-bottom:0;">
+          <label for="importStatusBox">課表匯入狀態</label>
+          <input type="text" id="importStatusBox" class="input-ctrl" readonly value="生成後可點擊上方按鈕一鍵寫入今日訓練。" />
+        </div>
+      </div>
+
+      <!-- AI Multi-turn Chat -->
+      <div class="panel-card">
+        <div class="sec-heading">💬 2. AI 健身教練即時追問（同步個人數據）</div>
+        <div class="chat-window" id="chatWindow"></div>
+        <div class="chat-input-row">
+          <input type="text" id="chatInput" class="input-ctrl" placeholder="輸入問題，例如：今天最適合練哪裡？或右肩痠臥推怎麼換？" />
+          <button class="btn btn-primary" id="btnChatSend">📨 送出</button>
+        </div>
+        <div class="btn-row" style="margin-bottom:6px;">
+          <button class="btn btn-sm" id="qBtn0">🔋 今天最適合練哪裡？</button>
+          <button class="btn btn-sm" id="qBtn1">🩺 右肩痠臥推怎麼換？</button>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-sm" id="qBtn2">⚖️ 哪個肌群最弱？</button>
+          <button class="btn btn-sm" id="qBtn3">🌿 需要排減壓週嗎？</button>
+          <button class="btn btn-sm" id="qBtn4">⏱️ 30分鐘濃縮課表</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="table-card">
+      <div class="table-title">📋 AI 自動生成下週建議課表（對齊 2.5kg 槓片規格，支援一鍵匯入）</div>
+      <div class="table-wrap">
+        <table class="data-table" id="aiPlanTable"></table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ==============================================================================
+// 0. 全域常數、複合動作肌群映射與解剖恢復資料庫
+// ==============================================================================
+const MUSCLE_GROUPS = [
+  "胸 (Chest)",
+  "背 (Back)",
+  "腿 (Legs)",
+  "肩 (Shoulders)",
+  "手臂 (Arms)",
+  "核心 (Core)",
+];
+
+const MUSCLE_RECOVERY_HOURS = {
+  "胸 (Chest)": 48.0,
+  "背 (Back)": 72.0,
+  "腿 (Legs)": 72.0,
+  "肩 (Shoulders)": 48.0,
+  "手臂 (Arms)": 36.0,
+  "核心 (Core)": 24.0,
+};
+
+const QUICK_EXERCISES = {
+  "平板槓鈴臥推": { primary: "胸 (Chest)", secondary: ["肩 (Shoulders)", "手臂 (Arms)"], w: 70.0, r: 8, s: 4 },
+  "上斜啞鈴臥推": { primary: "胸 (Chest)", secondary: ["肩 (Shoulders)", "手臂 (Arms)"], w: 24.0, r: 10, s: 4 },
+  "雙槓撐體": { primary: "胸 (Chest)", secondary: ["手臂 (Arms)", "肩 (Shoulders)"], w: 65.0, r: 10, s: 3 },
+  "滑輪下拉": { primary: "背 (Back)", secondary: ["手臂 (Arms)"], w: 55.0, r: 10, s: 4 },
+  "槓鈴划船": { primary: "背 (Back)", secondary: ["手臂 (Arms)", "核心 (Core)"], w: 60.0, r: 10, s: 4 },
+  "引體向上": { primary: "背 (Back)", secondary: ["手臂 (Arms)", "核心 (Core)"], w: 70.0, r: 8, s: 4 },
+  "槓鈴深蹲": { primary: "腿 (Legs)", secondary: ["核心 (Core)", "背 (Back)"], w: 90.0, r: 8, s: 4 },
+  "傳統硬舉": { primary: "腿 (Legs)", secondary: ["背 (Back)", "核心 (Core)"], w: 100.0, r: 5, s: 4 },
+  "羅馬尼亞硬舉": { primary: "腿 (Legs)", secondary: ["背 (Back)", "核心 (Core)"], w: 70.0, r: 10, s: 4 },
+  "啞鈴肩推": { primary: "肩 (Shoulders)", secondary: ["手臂 (Arms)", "核心 (Core)"], w: 18.0, r: 10, s: 4 },
+  "啞鈴側平舉": { primary: "肩 (Shoulders)", secondary: [], w: 10.0, r: 12, s: 4 },
+  "二頭肌彎舉": { primary: "手臂 (Arms)", secondary: [], w: 14.0, r: 12, s: 3 },
+  "三頭肌下壓": { primary: "手臂 (Arms)", secondary: [], w: 25.0, r: 12, s: 3 },
+  "懸垂舉腿": { primary: "核心 (Core)", secondary: ["手臂 (Arms)"], w: 15.0, r: 12, s: 3 },
+  "滑輪捲腹": { primary: "核心 (Core)", secondary: [], w: 30.0, r: 15, s: 3 },
+};
+
+const MUSCLE_ANATOMY = {
+  "胸 (Chest)": {
+    en: "Pectoralis Major & Minor",
+    regions: "上胸（鎖骨部）、中胸（胸骨部）、下胸（肋骨部）、前鋸肌",
+    function: "負責肩關節「水平內收」、肩屈曲與內旋，是所有水平推舉（如臥推、撐體）的主要動力來源。",
+    exercises: ["平板槓鈴臥推", "上斜啞鈴臥推", "雙槓撐體"],
+    tip: "下放時保持肩胛骨後收下壓，能最大化胸大肌張力並減少肩前側壓力。",
+    camera: "front",
+    recovery_hours: 48,
+  },
+  "背 (Back)": {
+    en: "Latissimus Dorsi, Trapezius & Erector Spinae",
+    regions: "闊背肌（倒三角寬度）、斜方肌上/中/下束、菱形肌、豎脊肌（下背穩定）",
+    function: "負責肩關節「伸展、內收」與肩胛骨後收下壓，維持脊椎剛性，與胸肌形成關鍵的推拉拮抗平衡。",
+    exercises: ["引體向上", "槓鈴划船", "滑輪下拉", "傳統硬舉（協同）"],
+    tip: "拉動時想像以「手肘往後下方帶」取代用手臂硬拉，更能精準啟動闊背肌。",
+    camera: "back",
+    recovery_hours: 72,
+  },
+  "腿 (Legs)": {
+    en: "Quadriceps, Glutes, Hamstrings & Calves",
+    regions: "股四頭肌（大腿前側）、臀大肌、腿後側肌群（膕繩肌）、小腿腓腸肌",
+    function: "人體最大肌群與下肢發力引擎，負責髖伸、膝伸與踝關節蹠屈，主導深蹲、硬舉與整體力量輸出。",
+    exercises: ["槓鈴深蹲", "傳統硬舉", "羅馬尼亞硬舉"],
+    tip: "下蹲時維持足底三點著地與膝蓋對齊腳尖方向，可提升發力效率並保護膝關節。",
+    camera: "front",
+    recovery_hours: 72,
+  },
+  "肩 (Shoulders)": {
+    en: "Deltoids (Anterior, Lateral & Posterior)",
+    regions: "三角肌前束、三角肌中束（決定肩寬立體感）、三角肌後束、旋轉肌袖",
+    function: "包覆肩關節提供 360° 穩定度，主導手臂外展、過頭推舉，並在臥推等水平推舉中扮演關鍵協同角色。",
+    exercises: ["啞鈴肩推", "啞鈴側平舉", "平板槓鈴臥推（協同）"],
+    tip: "側平舉微往前傾約 15–30°（肩胛骨平面）能避免肩峰夾擠並更集中刺激中束。",
+    camera: "front",
+    recovery_hours: 48,
+  },
+  "手臂 (Arms)": {
+    en: "Biceps Brachii, Triceps & Forearms",
+    regions: "肱二頭肌（長短頭）、肱三頭肌（推舉鎖定核心）、前臂屈伸與握力肌群",
+    function: "主導肘關節屈曲（二頭）與伸展（三頭）以及握力傳遞，是推舉、划船與引體向上不可或缺的協同發力肌群。",
+    exercises: ["二頭肌彎舉", "三頭肌下壓", "臥推/划船（協同）"],
+    tip: "複合動作中三頭肌負責推舉鎖定、二頭肌協助拉舉，孤立訓練時固定大臂可提升張力。",
+    camera: "front",
+    recovery_hours: 36,
+  },
+  "核心 (Core)": {
+    en: "Rectus Abdominis, Obliques & Transverse Abdominis",
+    regions: "腹直肌（六塊肌）、腹內外斜肌（側腰旋轉穩定）、腹橫肌（深層天然護腰）",
+    function: "透過腹內壓抗屈曲與抗旋轉，在深蹲、硬舉、肩推等複合動作中穩定脊椎並傳遞上下肢力量。",
+    exercises: ["懸垂舉腿", "滑輪捲腹", "深蹲/硬舉（協同）"],
+    tip: "大重量複合動作前深吸氣撐開腹腔 360°（伐氏呼吸），可大幅提升脊椎穩定性。",
+    camera: "front",
+    recovery_hours: 24,
+  },
+};
+
+const COMPOUND_RULES = [
+  [["臥推", "伏地挺身", "胸推", "bench", "pushup"], "胸 (Chest)", ["肩 (Shoulders)", "手臂 (Arms)"]],
+  [["撐體", "dip"], "胸 (Chest)", ["手臂 (Arms)", "肩 (Shoulders)"]],
+  [["硬舉", "deadlift", "rdl"], "腿 (Legs)", ["背 (Back)", "核心 (Core)"]],
+  [["深蹲", "squat"], "腿 (Legs)", ["核心 (Core)", "背 (Back)"]],
+  [["划船", "引體", "row", "pullup", "chin"], "背 (Back)", ["手臂 (Arms)", "核心 (Core)"]],
+  [["下拉", "lat pull"], "背 (Back)", ["手臂 (Arms)"]],
+  [["肩推", "過頭推", "軍式推舉", "ohp", "overhead"], "肩 (Shoulders)", ["手臂 (Arms)", "核心 (Core)"]],
+  [["飛鳥", "夾胸", "胸", "chest", "pec"], "胸 (Chest)", []],
+  [["背", "面拉", "臉拉", "back"], "背 (Back)", []],
+  [["腿", "臀", "分腿蹲", "腿推", "腿伸", "腿勾", "小腿", "leg", "lunge", "glute"], "腿 (Legs)", []],
+  [["側平舉", "前平舉", "肩", "shoulder", "delt"], "肩 (Shoulders)", []],
+  [["二頭", "三頭", "彎舉", "下壓", "手", "bicep", "tricep", "curl", "arm"], "手臂 (Arms)", []],
+  [["舉腿", "捲腹", "棒式", "核心", "腹", "core", "ab", "plank"], "核心 (Core)", []],
+];
+
+const TABLE_COLS = ["紀錄時間", "訓練動作", "主導肌群", "協同肌群", "重量 (kg)", "次數", "組數", "RPE", "小計容量 (kg)", "預估 1RM (kg)"];
+const PLAN_COLS = ["建議訓練動作", "主導肌群", "協同肌群", "建議重量 (kg)", "次數", "組數", "目標 RPE", "預估容量 (kg)", "調整說明"];
+const DAILY_COLS = ["Date", "Saved_At", "Week_Start", "Week", "Exercises", "Total_Volume_kg", "Avg_RPE", ...MUSCLE_GROUPS];
+const WEEKLY_COLS = ["Week_Start", "Week", "Train_Days", "Total_Volume_kg", "Avg_RPE", ...MUSCLE_GROUPS];
+
+const STORAGE_DAILY_KEY = "rt_tracker_daily_v1";
+const STORAGE_TODAY_KEY = "rt_tracker_today_v1";
+
+// ==============================================================================
+// 1. 台灣時區時間引擎、日期與 ISO 週期計算、資料讀寫
+// ==============================================================================
+function nowTwDateObj() {
+  const twMs = Date.now() + 8 * 3600 * 1000;
+  return new Date(twMs);
+}
+function pad2(n) { return String(n).padStart(2, "0"); }
+function formatDateUTC(d) {
+  return `${d.getUTCFullYear()}-${pad2(d.getUTCMonth() + 1)}-${pad2(d.getUTCDate())}`;
+}
+function formatMD(d) {
+  return `${pad2(d.getUTCMonth() + 1)}/${pad2(d.getUTCDate())}`;
+}
+function todayTwStr() { return formatDateUTC(nowTwDateObj()); }
+function nowTimeStr() {
+  const d = nowTwDateObj();
+  return `${pad2(d.getUTCHours())}:${pad2(d.getUTCMinutes())}:${pad2(d.getUTCSeconds())}`;
+}
+function nowDatetimeStr() { return `${todayTwStr()} ${nowTimeStr()}`; }
+
+function parseDateSafe(dateStr) {
+  if (!dateStr || !String(dateStr).trim()) {
+    const t = nowTwDateObj();
+    return { date: new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth(), t.getUTCDate())), ok: false };
+  }
+  const s = String(dateStr).trim().replace(/\//g, "-");
+  const m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(s);
+  if (m) {
+    const y = Number(m[1]), mo = Number(m[2]), da = Number(m[3]);
+    const d = new Date(Date.UTC(y, mo - 1, da));
+    if (d.getUTCFullYear() === y && d.getUTCMonth() === mo - 1 && d.getUTCDate() === da) {
+      return { date: d, ok: true };
+    }
+  }
+  const t = nowTwDateObj();
+  return { date: new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth(), t.getUTCDate())), ok: false };
+}
+
+function addDaysUTC(d, days) {
+  const r = new Date(d.getTime());
+  r.setUTCDate(r.getUTCDate() + days);
+  return r;
+}
+
+function getMondayUTC(d) {
+  const dow = (d.getUTCDay() + 6) % 7; // Mon=0 .. Sun=6
+  return addDaysUTC(d, -dow);
+}
+
+function getISOWeekInfo(d) {
+  const monday = getMondayUTC(d);
+  const sunday = addDaysUTC(monday, 6);
+  const thursday = addDaysUTC(monday, 3);
+  const isoYear = thursday.getUTCFullYear();
+  const jan4 = new Date(Date.UTC(isoYear, 0, 4));
+  const jan4Mon = getMondayUTC(jan4);
+  const isoWeek = Math.round((monday - jan4Mon) / (7 * 86400 * 1000)) + 1;
+  const weekStartStr = formatDateUTC(monday);
+  const weekLabel = `${isoYear}-W${pad2(isoWeek)} (${formatMD(monday)}~${formatMD(sunday)})`;
+  return { weekStartStr, weekLabel };
+}
+
+function diffDaysUTC(d1, d2) {
+  return Math.round((d1.getTime() - d2.getTime()) / 86400000);
+}
+
+function escapeHtml(s) {
+  return String(s ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function fmtNum(n, digits = 0) {
+  return Number(n || 0).toLocaleString("en-US", {
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+  });
+}
+
+function renderSimpleMarkdown(md) {
+  const lines = String(md || "").split(/\r?\n/);
+  let html = "";
+  let inUl = false;
+  let inOl = false;
+
+  function closeLists() {
+    if (inUl) { html += "</ul>"; inUl = false; }
+    if (inOl) { html += "</ol>"; inOl = false; }
+  }
+  function inlineFmt(str) {
+    let out = escapeHtml(str);
+    out = out.replace(/`([^`]+)`/g, "<code>$1</code>");
+    out = out.replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>");
+    out = out.replace(/\*([^*]+)\*/g, "<i>$1</i>");
+    return out;
+  }
+
+  for (const raw of lines) {
+    const line = raw.trim();
+    if (!line) { closeLists(); continue; }
+    if (line.startsWith("### ")) {
+      closeLists();
+      html += `<h3>${inlineFmt(line.slice(4))}</h3>`;
+    } else if (line.startsWith("## ")) {
+      closeLists();
+      html += `<h3>${inlineFmt(line.slice(3))}</h3>`;
+    } else if (line.startsWith("> ")) {
+      closeLists();
+      html += `<blockquote>${inlineFmt(line.slice(2))}</blockquote>`;
+    } else if (/^[-*]\s+/.test(line)) {
+      if (inOl) { html += "</ol>"; inOl = false; }
+      if (!inUl) { html += "<ul>"; inUl = true; }
+      html += `<li>${inlineFmt(line.replace(/^[-*]\s+/, ""))}</li>`;
+    } else if (/^\d+\.\s+/.test(line)) {
+      if (inUl) { html += "</ul>"; inUl = false; }
+      if (!inOl) { html += "<ol>"; inOl = true; }
+      html += `<li>${inlineFmt(line.replace(/^\d+\.\s+/, ""))}</li>`;
+    } else {
+      closeLists();
+      html += `<p>${inlineFmt(line)}</p>`;
+    }
+  }
+  closeLists();
+  return html;
+}
+
+// ==============================================================================
+// 2. 狀態管理與核心演算邏輯
+// ==============================================================================
+let state = {
+  dailyRows: [],
+  records: [],
+  aiPlanRows: [],
+  aiPlanImportRecords: [],
+  lastSig: "胸 (Chest)|手臂 (Arms)|肩 (Shoulders)",
+  chatHistory: [
+    {
+      role: "assistant",
+      content: "嗨！我是你的智慧重訓教練 💪 我已同步你的跨週容量、RPE 疲勞與 48h/72h 肌群恢復狀態。點選下方快速提問，或直接問我今天該練哪裡、肩傷如何替換動作！",
+    },
+  ],
+};
+
+function loadFromStorage() {
+  try {
+    const d = localStorage.getItem(STORAGE_DAILY_KEY);
+    if (d) {
+      const parsed = JSON.parse(d);
+      if (Array.isArray(parsed)) state.dailyRows = parsed;
+    }
+    const t = localStorage.getItem(STORAGE_TODAY_KEY);
+    if (t) {
+      const parsed = JSON.parse(t);
+      if (Array.isArray(parsed)) state.records = parsed;
+    }
+  } catch (e) {}
+}
+
+function saveToStorage() {
+  try {
+    localStorage.setItem(STORAGE_DAILY_KEY, JSON.stringify(state.dailyRows));
+    localStorage.setItem(STORAGE_TODAY_KEY, JSON.stringify(state.records));
+  } catch (e) {}
+}
+
+function buildWeeklyRows(dailyRows = state.dailyRows) {
+  if (!dailyRows || dailyRows.length === 0) return [];
+  const groups = new Map();
+  for (const row of dailyRows) {
+    const { date: dObj } = parseDateSafe(row.Date);
+    const { weekStartStr, weekLabel } = getISOWeekInfo(dObj);
+    const key = `${weekStartStr}||${weekLabel}`;
+    if (!groups.has(key)) {
+      groups.set(key, {
+        Week_Start: weekStartStr,
+        Week: weekLabel,
+        dates: new Set(),
+        totV: 0,
+        weightedRpe: 0,
+        rpeSum: 0,
+        cnt: 0,
+        muscles: Object.fromEntries(MUSCLE_GROUPS.map(m => [m, 0])),
+      });
+    }
+    const g = groups.get(key);
+    const v = Number(row.Total_Volume_kg || 0);
+    const rpe = Number(row.Avg_RPE || 0);
+    g.dates.add(row.Date);
+    g.totV += v;
+    g.weightedRpe += v * rpe;
+    g.rpeSum += rpe;
+    g.cnt += 1;
+    for (const m of MUSCLE_GROUPS) g.muscles[m] += Number(row[m] || 0);
+  }
+  const out = [];
+  for (const g of groups.values()) {
+    const totV = Math.round(g.totV * 10) / 10;
+    const avgRpe = totV > 0 ? Math.round((g.weightedRpe / totV) * 10) / 10 : Math.round((g.rpeSum / Math.max(1, g.cnt)) * 10) / 10;
+    const obj = {
+      Week_Start: g.Week_Start,
+      Week: g.Week,
+      Train_Days: g.dates.size,
+      Total_Volume_kg: totV,
+      Avg_RPE: avgRpe,
+    };
+    for (const m of MUSCLE_GROUPS) obj[m] = Math.round(g.muscles[m] * 10) / 10;
+    out.push(obj);
+  }
+  out.sort((a, b) => a.Week_Start.localeCompare(b.Week_Start));
+  return out;
+}
+
+function checkWeekRolloverNotice(weeklyRows, refDateStr) {
+  const { date: dRef } = parseDateSafe(refDateStr || todayTwStr());
+  const { weekStartStr: curWs, weekLabel: curWl } = getISOWeekInfo(dRef);
+  if (!weeklyRows.length) return { notice: `📅 所屬週次：${curWl}（尚未建立紀錄）`, rolled: false };
+  const last = weeklyRows[weeklyRows.length - 1];
+  if (curWs > last.Week_Start) {
+    return {
+      notice: `🆕 已跨入新週次：${curWl}（上一紀錄週 ${last.Week.split(" ")[0]}），結算本日將自動開啟新週！`,
+      rolled: true,
+    };
+  }
+  return { notice: `📅 累積於週次：${curWl}（同週多日結算自動加總）`, rolled: false };
+}
+
+function shortMuscleName(m) { return m ? m.split(" ")[0] : ""; }
+function formatSecondaryLabel(secList) {
+  if (!secList || secList.length === 0) return "—（孤立動作）";
+  return secList.map(shortMuscleName).join("、");
+}
+function parseSecondaryFromLabel(labelStr) {
+  if (!labelStr || labelStr.includes("孤立") || labelStr === "—") return [];
+  return MUSCLE_GROUPS.filter(m => labelStr.includes(shortMuscleName(m)));
+}
+
+function computeMuscleVolumesFromRecords(records) {
+  const sums = Object.fromEntries(MUSCLE_GROUPS.map(m => [m, 0]));
+  for (const r of records) {
+    const primary = r[2];
+    const secList = parseSecondaryFromLabel(r[3]).filter(m => m !== primary);
+    const vol = Number(r[8] || 0);
+    if (secList.length > 0) {
+      sums[primary] = (sums[primary] || 0) + vol * 0.70;
+      const share = (vol * 0.30) / secList.length;
+      for (const sm of secList) sums[sm] = (sums[sm] || 0) + share;
+    } else {
+      sums[primary] = (sums[primary] || 0) + vol;
+    }
+  }
+  for (const m of MUSCLE_GROUPS) sums[m] = Math.round(sums[m] * 10) / 10;
+  return sums;
+}
+
+function computeMuscleRecovery(dailyRows, records, refDateStr) {
+  const { date: refD } = parseDateSafe(refDateStr || todayTwStr());
+  const todayVols = records.length ? computeMuscleVolumesFromRecords(records) : Object.fromEntries(MUSCLE_GROUPS.map(m => [m, 0]));
+  const todayRpe = records.length ? records.reduce((a, r) => a + Number(r[7]), 0) / records.length : 8.0;
+  const recoveryMap = {};
+
+  for (const m of MUSCLE_GROUPS) {
+    const baseNeedH = MUSCLE_RECOVERY_HOURS[m];
+    if ((todayVols[m] || 0) >= 250.0) {
+      const rpePenalty = todayRpe >= 9.0 ? 10 : 0;
+      const pct = Math.max(15, 25 - rpePenalty);
+      recoveryMap[m] = {
+        pct,
+        days_ago: 0,
+        last_date: formatDateUTC(refD),
+        status: "本日訓練刺激中",
+        advice: `建議後續預留 ${Math.floor(baseNeedH / 24)} 天恢復期`,
+      };
+      continue;
+    }
+
+    let lastD = null, lastRpe = 8.0, lastV = 0.0;
+    for (const row of dailyRows) {
+      const v = Number(row[m] || 0);
+      if (v < 250.0) continue;
+      const { date: rowD, ok } = parseDateSafe(row.Date);
+      if (!ok || rowD > refD) continue;
+      if (lastD === null || rowD >= lastD) {
+        lastD = rowD;
+        lastRpe = Number(row.Avg_RPE || 8.0);
+        lastV = v;
+      }
+    }
+
+    if (lastD === null) {
+      recoveryMap[m] = {
+        pct: 100,
+        days_ago: -1,
+        last_date: "近期未訓練",
+        status: "完全充沛 🟢",
+        advice: "已 100% 準備就緒，今日適合安排主項訓練！",
+      };
+    } else {
+      const daysAgo = Math.max(0, diffDaysUTC(refD, lastD));
+      const elapsedH = daysAgo * 24.0 + (daysAgo > 0 ? 6.0 : 4.0);
+      let needH = baseNeedH + (lastRpe >= 9.0 ? 12.0 : 0.0);
+      if (lastV < 700.0) needH *= 0.8;
+      const pct = Math.min(100, Math.max(15, Math.round((elapsedH / needH) * 100)));
+      const remainH = Math.max(0, needH - elapsedH);
+      const remainDays = remainH > 8 ? Math.max(1, Math.round(remainH / 24.0)) : 0;
+      let st, adv;
+      if (pct >= 90) {
+        st = "已完全恢復 🟢";
+        adv = "狀態極佳，今日非常適合排入課表！";
+      } else if (pct >= 55) {
+        st = "恢復進行中 🟡";
+        adv = `可進行中低強度輔助，或再休約 ${Math.max(1, remainDays)} 天達巔峰`;
+      } else {
+        st = "疲勞恢復期 🔴";
+        adv = `剛承受高強度刺激（RPE ${lastRpe.toFixed(1)}），建議再休 ${Math.max(1, remainDays)} 天`;
+      }
+      recoveryMap[m] = { pct, days_ago: daysAgo, last_date: formatDateUTC(lastD), status: st, advice: adv };
+    }
+  }
+  return recoveryMap;
+}
+
+function computeFatigueStatus(weeklyRows, records) {
+  const rpeToday = records.length ? records.reduce((a, r) => a + Number(r[7]), 0) / records.length : null;
+  const lastRpe = weeklyRows.length ? Number(weeklyRows[weeklyRows.length - 1].Avg_RPE) : null;
+  const activeRpe = rpeToday !== null ? rpeToday : (lastRpe !== null ? lastRpe : 0.0);
+
+  let streak = 0;
+  if (weeklyRows.length >= 2) {
+    for (let i = weeklyRows.length - 1; i > 0; i--) {
+      if (weeklyRows[i].Total_Volume_kg > weeklyRows[i - 1].Total_Volume_kg) streak++;
+      else break;
+    }
+  }
+
+  let acwr = 1.0;
+  if (weeklyRows.length >= 2) {
+    const avgV = weeklyRows.reduce((a, w) => a + w.Total_Volume_kg, 0) / weeklyRows.length;
+    const currV = weeklyRows[weeklyRows.length - 1].Total_Volume_kg;
+    acwr = avgV > 0 ? currV / avgV : 1.0;
+  }
+
+  if (activeRpe === 0.0) {
+    return { level: "neutral", title: "⚪ 尚未累積疲勞數據", desc: "新增動作並設定 RPE 後，系統將自動評估疲勞狀態與減壓週時機。", activeRpe, streak, acwr };
+  }
+  if (activeRpe >= 9.0 || streak >= 3 || acwr >= 1.25) {
+    return {
+      level: "high",
+      title: `🔴 高疲勞警戒（RPE ${activeRpe.toFixed(1)}｜連漲 ${streak} 週）`,
+      desc: "偵測到高強度疲勞累積或連續多週超負荷！建議下週安排「減壓週（Deload）」，將總容量降至 65%～70% 以防過度訓練。",
+      activeRpe, streak, acwr,
+    };
+  }
+  if (activeRpe >= 8.0 || streak >= 2 || acwr >= 1.10) {
+    return {
+      level: "medium",
+      title: `🟡 疲勞累積中（RPE ${activeRpe.toFixed(1)}｜負荷比 ${acwr.toFixed(2)}）`,
+      desc: "訓練刺激處於高效增肌區間，請留意睡眠與蛋白質補充；若下週 RPE 持續 ≥ 9.0 建議適度減壓。",
+      activeRpe, streak, acwr,
+    };
+  }
+  return {
+    level: "low",
+    title: `🟢 狀態充沛（RPE ${activeRpe.toFixed(1)}｜負荷比 ${acwr.toFixed(2)}）`,
+    desc: "恢復良好、尚有漸進空間！下週可嘗試於主項複合動作微幅增加 +2.5 kg 或每組 +1 次。",
+    activeRpe, streak, acwr,
+  };
+}
+
+function inferMusclesFromText(text) {
+  if (!text || !text.trim()) return { primary: null, secondary: [] };
+  const t = text.trim();
+  if (QUICK_EXERCISES[t]) {
+    return { primary: QUICK_EXERCISES[t].primary, secondary: [...QUICK_EXERCISES[t].secondary] };
+  }
+  const low = t.toLowerCase();
+  for (const [kws, prim, secs] of COMPOUND_RULES) {
+    if (kws.some(k => low.includes(k))) return { primary: prim, secondary: [...secs] };
+  }
+  return { primary: null, secondary: [] };
+}
+
+// ==============================================================================
+// 3. UI 元件渲染（KPI + 進度條、打卡熱力日曆、資料表）
+// ==============================================================================
+function renderKPI() {
+  const wdf = buildWeeklyRows();
+  const trainDateStr = document.getElementById("trainDateInput").value;
+  const { date: dObj } = parseDateSafe(trainDateStr || todayTwStr());
+  const { weekStartStr: curWs, weekLabel: curWl } = getISOWeekInfo(dObj);
+  const curWeekShort = curWl.split(" ")[0];
+
+  const todayVol = state.records.reduce((a, r) => a + Number(r[8] || 0), 0);
+  const weekCount = wdf.length;
+  const lastVol = weekCount > 0 ? wdf[weekCount - 1].Total_Volume_kg : 0;
+  const bestVol = weekCount > 0 ? Math.max(...wdf.map(w => w.Total_Volume_kg)) : 0;
+  const avgVol = weekCount > 0 ? wdf.reduce((a, w) => a + w.Total_Volume_kg, 0) / weekCount : 0;
+  const lastWeekLabel = weekCount > 0 ? wdf[weekCount - 1].Week.split(" ")[0] : "尚無紀錄";
+
+  const curWkRow = wdf.find(w => w.Week_Start === curWs);
+  const curWkSaved = curWkRow ? curWkRow.Total_Volume_kg : 0;
+  const curWkDays = curWkRow ? curWkRow.Train_Days : 0;
+  const curWkProjected = curWkSaved + todayVol;
+
+  const prevWks = wdf.filter(w => w.Week_Start < curWs);
+  let targetVol, targetBasis;
+  if (prevWks.length > 0) {
+    const prevLast = prevWks[prevWks.length - 1];
+    targetVol = Math.round(prevLast.Total_Volume_kg * 1.03);
+    targetBasis = `以上週 ${prevLast.Week.split(" ")[0]}（${fmtNum(prevLast.Total_Volume_kg)} kg）+3% 設定`;
+  } else {
+    targetVol = 10000;
+    targetBasis = "首週預設目標（累積建立基準後自動依上週 +3% 調整）";
+  }
+
+  const savedPct = targetVol > 0 ? Math.min(100, (curWkSaved / targetVol) * 100) : 0;
+  const projPct = targetVol > 0 ? Math.min(100, (curWkProjected / targetVol) * 100) : 0;
+  const pendingBarPct = Math.max(0, projPct - savedPct);
+  const realPct = targetVol > 0 ? (curWkProjected / targetVol) * 100 : 0;
+  const remainKg = Math.max(0, targetVol - curWkProjected);
+  const isGoalDone = curWkSaved >= targetVol;
+
+  const progStatusTxt = curWkProjected >= targetVol
+    ? `🏆 已達成漸進超負荷目標（${realPct.toFixed(1)}%）！留意 RPE 控制避免過度疲勞`
+    : `再累積 ${fmtNum(remainKg)} kg 即可達成本週 +3% 漸進式超負荷！`;
+  const progColor = curWkProjected >= targetVol ? "#16a34a" : "#2563eb";
+
+  const fatigue = computeFatigueStatus(wdf, state.records);
+  const fatigueColor = { high: "#dc2626", medium: "#d97706", low: "#16a34a", neutral: "#64748b" }[fatigue.level];
+  const fatigueShort = { high: "建議減壓週", medium: "高效刺激期", low: "適合超負荷", neutral: "等待數據" }[fatigue.level];
+
+  const subToday = todayVol > 0
+    ? `📅 ${formatDateUTC(dObj)}｜結算後本週達 ${fmtNum(curWkProjected)} kg`
+    : `📅 訓練日：${formatDateUTC(dObj)}（${curWeekShort}）`;
+  const todayColor = todayVol > 0 ? (curWkProjected >= targetVol ? "#16a34a" : "#2563eb") : "#64748b";
+
+  let wkSub;
+  if (weekCount >= 2) {
+    const prevV = wdf[weekCount - 2].Total_Volume_kg;
+    const diff = lastVol - prevV;
+    const pct = prevV > 0 ? (diff / prevV) * 100 : 0;
+    wkSub = `最新 ${lastWeekLabel}（${diff >= 0 ? "+" : ""}${fmtNum(diff)} kg / ${pct >= 0 ? "+" : ""}${pct.toFixed(1)}%）`;
+  } else if (weekCount === 1) {
+    wkSub = `最新 ${lastWeekLabel}（首週基準）`;
+  } else {
+    wkSub = "尚無已結算週次";
+  }
+
+  const rpeDisplay = fatigue.activeRpe > 0 ? `${fatigue.activeRpe.toFixed(1)} / 10` : "--";
+  const pendingNote = todayVol > 0 ? ` ＋ 本日待結算 ${fmtNum(todayVol)} kg（斜紋區）` : "";
+
+  document.getElementById("kpiContainer").innerHTML = `
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-title">🔥 本日累積總容量（待結算）</div>
+        <div class="kpi-value">${fmtNum(todayVol)} kg</div>
+        <div class="kpi-sub" style="color:${todayColor};">${subToday}</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-title">📅 最新週總容量（共 ${weekCount} 週）</div>
+        <div class="kpi-value">${fmtNum(lastVol)} kg</div>
+        <div class="kpi-sub">${wkSub}</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-title">🏆 歷史最高週容量 (PR)</div>
+        <div class="kpi-value">${fmtNum(bestVol)} kg</div>
+        <div class="kpi-sub">平均週容量：${fmtNum(avgVol)} kg</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-title">⚡ RPE 疲勞與恢復狀態</div>
+        <div class="kpi-value" style="color:${fatigueColor};">${rpeDisplay}</div>
+        <div class="kpi-sub" style="color:${fatigueColor};">${fatigueShort}（連漲 ${fatigue.streak} 週）</div>
+      </div>
+    </div>
+    <div class="progress-card">
+      <div class="prog-head">
+        <div class="prog-title">🎯 本週漸進超負荷進度條（${curWl}｜已練 ${curWkDays} 天）</div>
+        <div class="prog-meta" style="color:${progColor};">${fmtNum(curWkProjected)} / ${fmtNum(targetVol)} kg（${realPct.toFixed(1)}%）</div>
+      </div>
+      <div class="prog-track">
+        <div class="prog-fill-saved ${isGoalDone ? "done" : ""}" style="width:${savedPct.toFixed(1)}%;"></div>
+        <div class="prog-fill-pending" style="width:${pendingBarPct.toFixed(1)}%;"></div>
+      </div>
+      <div class="prog-foot">
+        <span>已結算：${fmtNum(curWkSaved)} kg${pendingNote}（${targetBasis}）</span>
+        <span style="color:${progColor};">${progStatusTxt}</span>
+      </div>
+    </div>
+  `;
+}
+
+function renderCalendarHeatmap() {
+  const trainDateStr = document.getElementById("trainDateInput").value;
+  const { date: refD } = parseDateSafe(trainDateStr || todayTwStr());
+  const thisMonday = getMondayUTC(refD);
+  const startMonday = addDaysUTC(thisMonday, -49); // 8 weeks
+
+  const dayMap = {};
+  for (const row of state.dailyRows) {
+    const ds = String(row.Date || "").trim();
+    const v = Number(row.Total_Volume_kg || 0);
+    const rpe = Number(row.Avg_RPE || 8.0);
+    if (!dayMap[ds]) dayMap[ds] = { vol: 0, rpeSum: 0, cnt: 0 };
+    dayMap[ds].vol += v;
+    dayMap[ds].rpeSum += rpe * Math.max(v, 1);
+    dayMap[ds].cnt += 1;
+  }
+
+  const volsNonzero = Object.values(dayMap).map(x => x.vol).filter(v => v > 0);
+  const maxDayVol = volsNonzero.length ? Math.max(...volsNonzero) : 5000;
+  let totalDays8w = 0, totalVol8w = 0, activeWeeks = 0;
+
+  for (let w = 7; w >= 0; w--) {
+    const wkM = addDaysUTC(startMonday, w * 7);
+    let hasTrain = false;
+    for (let d = 0; d < 7; d++) {
+      if (dayMap[formatDateUTC(addDaysUTC(wkM, d))]) { hasTrain = true; break; }
+    }
+    if (hasTrain) activeWeeks++;
+    else if (w < 7) break;
+  }
+
+  const palette = ["#f1f5f9", "#bbf7d0", "#4ade80", "#22c55e", "#15803d"];
+  const textColors = ["#94a3b8", "#166534", "#14532d", "#ffffff", "#ffffff"];
+
+  const cells = [
+    '<div class="cal-dow-corner">週次區間</div>',
+    '<div class="cal-dow-head">星期一</div>',
+    '<div class="cal-dow-head">星期二</div>',
+    '<div class="cal-dow-head">星期三</div>',
+    '<div class="cal-dow-head">星期四</div>',
+    '<div class="cal-dow-head">星期五</div>',
+    '<div class="cal-dow-head">星期六</div>',
+    '<div class="cal-dow-head">星期日</div>',
+  ];
+
+  const refStr = formatDateUTC(refD);
+  for (let w = 0; w < 8; w++) {
+    const wkM = addDaysUTC(startMonday, w * 7);
+    const wkS = addDaysUTC(wkM, 6);
+    cells.push(`<div class="cal-wk-row-lbl">${formatMD(wkM)}~${formatMD(wkS)}</div>`);
+    for (let d = 0; d < 7; d++) {
+      const curD = addDaysUTC(wkM, d);
+      const ds = formatDateUTC(curD);
+      const info = dayMap[ds];
+      let lvl = 0, tip = `${ds}｜休息恢復日`;
+      if (info && info.vol > 0) {
+        totalDays8w++;
+        totalVol8w += info.vol;
+        const ratio = info.vol / maxDayVol;
+        lvl = ratio < 0.30 ? 1 : (ratio < 0.60 ? 2 : (ratio < 0.85 ? 3 : 4));
+        const avgR = info.rpeSum / Math.max(info.vol, 1);
+        tip = `${ds}｜訓練容量 ${fmtNum(info.vol)} kg｜平均 RPE ${avgR.toFixed(1)}`;
+      }
+      const todayCls = ds === refStr ? " is-today" : "";
+      cells.push(
+        `<div class="cal-day-cell${todayCls}" title="${escapeHtml(tip)}" style="background:${palette[lvl]};color:${textColors[lvl]};">${formatMD(curD)}</div>`
+      );
+    }
+  }
+
+  const avgDayVol = totalDays8w > 0 ? totalVol8w / totalDays8w : 0;
+  document.getElementById("calendarContainer").innerHTML = `
+    <div class="cal-card">
+      <div class="cal-header">
+        <div class="cal-title">🗓️ 近 8 週重訓打卡熱力日曆（星期一 ～ 星期日）</div>
+        <div class="cal-stats">
+          <span>累積打卡：<b>${totalDays8w} 天</b></span>
+          <span>近期連續打卡週數：<b>${activeWeeks} 週</b></span>
+          <span>平均單日容量：<b>${fmtNum(avgDayVol)} kg</b></span>
+        </div>
+      </div>
+      <div class="cal-table-wrap"><div class="cal-matrix">${cells.join("")}</div></div>
+      <div class="cal-legend">
+        <span>休息</span>
+        ${palette.map(c => `<div class="cal-leg-box" style="background:${c};"></div>`).join("")}
+        <span>高容量（藍框＝目前所選日期，滑鼠移至日期查看容量與 RPE）</span>
+      </div>
+    </div>
+  `;
+}
+
+function renderTable(tableId, headers, rows, emptyMsg = "目前尚無資料") {
+  const el = document.getElementById(tableId);
+  const thead = `<thead><tr>${headers.map(h => `<th>${escapeHtml(h)}</th>`).join("")}</tr></thead>`;
+  if (!rows || rows.length === 0) {
+    el.innerHTML = `${thead}<tbody><tr><td colspan="${headers.length}" class="empty-row">${emptyMsg}</td></tr></tbody>`;
+    return;
+  }
+  const tbody = rows.map(row => {
+    const cells = Array.isArray(row) ? row : headers.map(h => row[h] ?? "");
+    return `<tr>${cells.map(v => `<td>${escapeHtml(v)}</td>`).join("")}</tr>`;
+  }).join("");
+  el.innerHTML = `${thead}<tbody>${tbody}</tbody>`;
+}
+
+function renderAllTables() {
+  const wdf = buildWeeklyRows();
+  renderTable("todayTable", TABLE_COLS, state.records, "尚未新增本日動作，可由左側選擇動作加入或點擊「📋 範例課表」");
+  renderTable("weeklyTable", WEEKLY_COLS, wdf, "尚無跨週結算資料");
+  renderTable("dailyTable", DAILY_COLS, state.dailyRows, "尚無每日結算明細");
+  renderTable("aiPlanTable", PLAN_COLS, state.aiPlanRows, "點擊上方「✨ 生成診斷與下週課表」即可產生下週建議課表");
+}
+
+function exportCsv(filename, headers, rows) {
+  const escapeCsv = v => {
+    const s = String(v ?? "");
+    return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  };
+  const lines = [headers.map(escapeCsv).join(",")];
+  for (const row of rows) {
+    const vals = Array.isArray(row) ? row : headers.map(h => row[h] ?? "");
+    lines.push(vals.map(escapeCsv).join(","));
+  }
+  const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+// ==============================================================================
+// 4. 3D 互動人體肌肉模型（內嵌 Three.js，切換動作零閃爍平滑更新）
+// ==============================================================================
+const viewerState = {
+  volumes: Object.fromEntries(MUSCLE_GROUPS.map(m => [m, 0])),
+  recovery: {},
+  readyMuscles: [],
+  totalVol: 0,
+  maxVol: 1,
+  activeMuscle: "胸 (Chest)",
+  secondaryMuscles: ["肩 (Shoulders)", "手臂 (Arms)"],
+  activeExercise: "平板槓鈴臥推",
+  sourceLabel: "尚未輸入動作",
+  viewMode: "focus",
+  highlightOn: true,
+  selectedMuscle: "胸 (Chest)",
+  targetYaw: 0.25,
+  targetPitch: 0.08,
+  autoRotate: false,
+  resizeFn: null,
+};
+
+function recColorHex(pct) { return pct >= 90 ? 0x22c55e : (pct >= 55 ? 0xf59e0b : 0xef4444); }
+function recColorCss(pct) { return pct >= 90 ? "#22c55e" : (pct >= 55 ? "#f59e0b" : "#ef4444"); }
+function heatColorHex(vol) {
+  if (!vol || vol <= 0) return 0x475569;
+  const ratio = Math.min(1, vol / Math.max(viewerState.maxVol, 1));
+  if (ratio < 0.35) return 0x38bdf8;
+  if (ratio < 0.72) return 0xf59e0b;
+  return 0xef4444;
+}
+function heatLabel(vol) {
+  if (!vol || vol <= 0) return { text: "尚未訓練", color: "#94a3b8" };
+  const ratio = Math.min(1, vol / Math.max(viewerState.maxVol, 1));
+  if (ratio < 0.35) return { text: "輕度刺激", color: "#38bdf8" };
+  if (ratio < 0.72) return { text: "中度刺激", color: "#fbbf24" };
+  return { text: "主力高負荷 🔥", color: "#f87171" };
+}
+
+function update3DData(opts = {}) {
+  const wdf = buildWeeklyRows();
+  const refDateStr = opts.refDateStr || document.getElementById("trainDateInput").value || todayTwStr();
+  let sums, sourceLabel;
+  if (state.records.length > 0) {
+    sums = computeMuscleVolumesFromRecords(state.records);
+    sourceLabel = "本日即時數據";
+  } else if (wdf.length > 0) {
+    const latest = wdf[wdf.length - 1];
+    sums = Object.fromEntries(MUSCLE_GROUPS.map(m => [m, Number(latest[m] || 0)]));
+    sourceLabel = `${latest.Week.split(" ")[0]} 累積數據`;
+  } else {
+    sums = Object.fromEntries(MUSCLE_GROUPS.map(m => [m, 0]));
+    sourceLabel = "尚未輸入動作";
+  }
+
+  const recoveryMap = computeMuscleRecovery(state.dailyRows, state.records, refDateStr);
+  const readyMuscles = MUSCLE_GROUPS.filter(m => recoveryMap[m].pct >= 90).map(shortMuscleName);
+  const totalVol = Object.values(sums).reduce((a, b) => a + b, 0);
+  const maxVol = totalVol > 0 ? Math.max(...Object.values(sums)) : 1;
+
+  const activeMuscle = opts.activeMuscle !== undefined ? (opts.activeMuscle || "") : viewerState.activeMuscle;
+  const rawSecs = opts.secondaryMuscles !== undefined ? (opts.secondaryMuscles || []) : viewerState.secondaryMuscles;
+  const secClean = rawSecs.filter(m => MUSCLE_GROUPS.includes(m) && m !== activeMuscle);
+  const activeExercise = opts.activeExercise !== undefined ? (opts.activeExercise || "") : viewerState.activeExercise;
+
+  viewerState.volumes = sums;
+  viewerState.recovery = recoveryMap;
+  viewerState.readyMuscles = readyMuscles;
+  viewerState.totalVol = totalVol;
+  viewerState.maxVol = maxVol;
+  viewerState.activeMuscle = activeMuscle;
+  viewerState.secondaryMuscles = secClean;
+  viewerState.activeExercise = activeExercise;
+  viewerState.sourceLabel = sourceLabel;
+
+  if (opts.defaultMode) {
+    viewerState.viewMode = opts.defaultMode;
+    viewerState.highlightOn = (opts.defaultMode === "focus");
+  }
+  if (activeMuscle) {
+    viewerState.selectedMuscle = activeMuscle;
+  } else if (!viewerState.selectedMuscle) {
+    viewerState.selectedMuscle = totalVol > 0
+      ? Object.entries(sums).sort((a, b) => b[1] - a[1])[0][0]
+      : "胸 (Chest)";
+  }
+
+  if (opts.reorient !== false) {
+    const secSet = new Set(secClean);
+    const hasBack = activeMuscle === "背 (Back)" || secSet.has("背 (Back)");
+    const hasFront = Boolean(activeMuscle && activeMuscle !== "背 (Back)");
+    viewerState.targetYaw = activeMuscle === "背 (Back)" ? Math.PI : (hasBack && hasFront ? 0.78 : 0.25);
+    viewerState.targetPitch = 0.08;
+    viewerState.autoRotate = (!activeMuscle) || (hasBack && hasFront);
+    document.getElementById("btnAuto").classList.toggle("on", viewerState.autoRotate);
+  }
+
+  document.getElementById("sourceBadge").textContent = sourceLabel;
+  renderMuscleChips();
+  updateCalloutAndControls();
+  renderInfoCard(viewerState.selectedMuscle);
+}
+
+function renderMuscleChips() {
+  const chipsBox = document.getElementById("muscleChips");
+  const secSet = new Set(viewerState.secondaryMuscles);
+  chipsBox.innerHTML = "";
+  MUSCLE_GROUPS.forEach(m => {
+    const btn = document.createElement("button");
+    btn.className = "m-chip";
+    btn.dataset.muscle = m;
+    const rPct = (viewerState.recovery[m] || { pct: 100 }).pct;
+    const tag = m === viewerState.activeMuscle ? "🟡 " : (secSet.has(m) ? "🩵 " : "");
+    btn.textContent = `${tag}${shortMuscleName(m)} ${rPct}%`;
+    btn.onclick = () => selectMuscle(m, true);
+    chipsBox.appendChild(btn);
+  });
+}
+
+function updateCalloutAndControls() {
+  document.getElementById("btnModeFocus").className = "v-mode-btn" + (viewerState.viewMode === "focus" ? " on-focus" : "");
+  document.getElementById("btnModeHeat").className = "v-mode-btn" + (viewerState.viewMode === "heat" ? " on-heat" : "");
+  document.getElementById("btnModeRec").className = "v-mode-btn" + (viewerState.viewMode === "recovery" ? " on-recovery" : "");
+
+  const hlBtn = document.getElementById("btnHighlightToggle");
+  hlBtn.className = "v-hl-btn " + (viewerState.highlightOn ? "on" : "off");
+  hlBtn.textContent = viewerState.highlightOn ? "✨ 高亮：開" : "🚫 高亮：關";
+
+  const lb = document.getElementById("legendBar");
+  if (viewerState.viewMode === "recovery") {
+    lb.innerHTML = '<span><i class="dot dot-g"></i>已恢復</span><span><i class="dot dot-a"></i>恢復中</span><span><i class="dot dot-r"></i>疲勞期</span>';
+  } else if (viewerState.viewMode === "focus" && viewerState.highlightOn) {
+    lb.innerHTML = '<span><i class="dot dot-p"></i>主導發力</span><span><i class="dot dot-s"></i>協同輔助</span>';
+  } else {
+    lb.innerHTML = '<span>未練</span><div class="grad-strip"></div><span>高容量</span>';
+  }
+
+  const box = document.getElementById("topCallout");
+  if (viewerState.viewMode === "recovery") {
+    box.className = "v-top-callout rec-banner";
+    const readyTxt = viewerState.readyMuscles.length > 0
+      ? viewerState.readyMuscles.join("、")
+      : "目前全身皆在恢復期，建議輕度活動或休息";
+    box.innerHTML = `
+      <div style="font-weight:800;color:#6ee7b7;">🔋 48h/72h 肌群恢復狀態總覽</div>
+      <div style="color:#d1fae5;">今日最適合開練（≥90%）：<b>${escapeHtml(readyTxt)}</b></div>
+    `;
+  } else if (viewerState.activeMuscle) {
+    box.className = "v-top-callout";
+    const exLabel = viewerState.activeExercise ? `【${escapeHtml(viewerState.activeExercise)}】` : "目前動作";
+    const secTxt = viewerState.secondaryMuscles.length > 0
+      ? `<div><span style="color:#00f5ff;font-weight:700;">🩵 協同輔助</span>：${escapeHtml(viewerState.secondaryMuscles.join("、"))}</div>`
+      : `<div><span style="color:#94a3b8;">單關節孤立動作</span></div>`;
+    box.innerHTML = `
+      <div style="font-weight:800;color:#fef08a;">⚡ 動作發力連動：${exLabel}</div>
+      <div><span style="color:#ffe600;font-weight:700;">🟡 主導發力</span>：${escapeHtml(viewerState.activeMuscle)}</div>
+      ${secTxt}
+    `;
+  } else {
+    box.className = "v-top-callout rec-banner";
+    box.innerHTML = `<div style="color:#cbd5e1;">💡 點擊上方 3D 肌肉或下方標籤，立即檢視解剖區域與恢復狀態。</div>`;
+  }
+}
+
+function renderInfoCard(muscleKey) {
+  const info = MUSCLE_ANATOMY[muscleKey];
+  if (!info) return;
+  const vol = viewerState.volumes[muscleKey] || 0;
+  const pct = viewerState.totalVol > 0 ? ((vol / viewerState.totalVol) * 100).toFixed(1) : "0.0";
+  const hl = heatLabel(vol);
+  const rec = viewerState.recovery[muscleKey] || { pct: 100, last_date: "近期未訓練", status: "完全充沛 🟢", advice: "可安排訓練" };
+  const recColor = recColorCss(rec.pct);
+  const secSet = new Set(viewerState.secondaryMuscles);
+
+  let roleTag = "";
+  if (muscleKey === viewerState.activeMuscle) roleTag = '<span class="role-pill role-p">🟡 主導發力</span>';
+  else if (secSet.has(muscleKey)) roleTag = '<span class="role-pill role-s">🩵 協同發力</span>';
+
+  document.querySelectorAll(".m-chip").forEach(btn => {
+    const m = btn.dataset.muscle;
+    btn.classList.toggle("selected", m === muscleKey);
+    btn.classList.toggle("is-primary", m === viewerState.activeMuscle);
+    btn.classList.toggle("is-secondary", secSet.has(m));
+  });
+
+  document.getElementById("infoCard").innerHTML = `
+    <div class="m-title-row">
+      <div class="m-title-left">
+        <div class="m-title">${escapeHtml(muscleKey)}</div>
+        <div class="m-en">${escapeHtml(info.en)}（恢復週期：${info.recovery_hours}h）</div>
+      </div>
+      ${roleTag}
+    </div>
+    <div class="bento-2col">
+      <div class="bento-tile">
+        <div class="rec-top">
+          <span style="color:#cbd5e1;">🔋 恢復度（${escapeHtml(rec.last_date)}）</span>
+          <span style="color:${recColor};">${rec.pct}% · ${escapeHtml(rec.status)}</span>
+        </div>
+        <div class="rec-track"><div class="rec-fill" style="width:${rec.pct}%; background:${recColor};"></div></div>
+        <div class="rec-sub">${escapeHtml(rec.advice)}</div>
+      </div>
+      <div class="bento-tile">
+        <div class="sec-lbl">📊 累積刺激容量與熱度佔比</div>
+        <div class="stat-inline">
+          <span class="stat-big">${fmtNum(vol, 1)} kg</span>
+          <span class="stat-badge" style="color:${hl.color};">${pct}% · ${hl.text}</span>
+        </div>
+        <div class="rec-sub">含複合動作主導 (70%) 與協同 (30%) 刺激分攤</div>
+      </div>
+    </div>
+    <div class="bento-2col">
+      <div class="bento-tile">
+        <div class="sec-lbl">📍 專門負責解剖區域</div>
+        <div class="sec-txt">${escapeHtml(info.regions)}</div>
+      </div>
+      <div class="bento-tile">
+        <div class="sec-lbl">⚙️ 生物力學與發力功能</div>
+        <div class="sec-txt">${escapeHtml(info.function)}</div>
+      </div>
+    </div>
+    <div class="bento-2col">
+      <div class="bento-tile">
+        <div class="sec-lbl">🏋️ 代表性訓練動作</div>
+        <div class="ex-tags">${info.exercises.map(e => `<span class="ex-tag">${escapeHtml(e)}</span>`).join("")}</div>
+      </div>
+      <div class="tip-box">💡 <b>教練提示：</b>${escapeHtml(info.tip)}</div>
+    </div>
+  `;
+}
+
+function selectMuscle(muscleKey, rotateToFace) {
+  viewerState.selectedMuscle = muscleKey;
+  renderInfoCard(muscleKey);
+  if (rotateToFace && MUSCLE_ANATOMY[muscleKey]) {
+    viewerState.autoRotate = false;
+    document.getElementById("btnAuto").classList.remove("on");
+    viewerState.targetYaw = MUSCLE_ANATOMY[muscleKey].camera === "back" ? Math.PI : 0.25;
+    viewerState.targetPitch = 0.08;
+  }
+}
+
+function loadScriptWithFallback(urls, idx, onReady) {
+  if (idx >= urls.length) { onReady(false); return; }
+  const s = document.createElement("script");
+  s.src = urls[idx];
+  s.onload = () => onReady(true);
+  s.onerror = () => loadScriptWithFallback(urls, idx + 1, onReady);
+  document.head.appendChild(s);
+}
+
+function initThreeScene() {
+  const wrap = document.getElementById("canvasWrap");
+  const canvas = document.getElementById("canvas3d");
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 100);
+  let camRadius = 5.6;
+  let userZoomOffset = 0.0;
+  let currentYaw = viewerState.targetYaw;
+  let currentPitch = viewerState.targetPitch;
+
+  scene.add(new THREE.AmbientLight(0xdbeafe, 0.62));
+  const keyLight = new THREE.DirectionalLight(0xffffff, 1.05);
+  keyLight.position.set(3.5, 5.5, 4.5);
+  scene.add(keyLight);
+  const backRim = new THREE.DirectionalLight(0x38bdf8, 0.80);
+  backRim.position.set(-3.5, 3.0, -4.5);
+  scene.add(backRim);
+  const fillLight = new THREE.DirectionalLight(0x93c5fd, 0.42);
+  fillLight.position.set(-4.0, -1.5, 3.0);
+  scene.add(fillLight);
+
+  const ring = new THREE.Mesh(
+    new THREE.RingGeometry(0.95, 1.03, 64),
+    new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide, transparent: true, opacity: 0.42 })
+  );
+  ring.rotation.x = -Math.PI / 2;
+  ring.position.y = -1.62;
+  scene.add(ring);
+
+  const grid = new THREE.PolarGridHelper(1.25, 12, 4, 48, 0x1e3a5f, 0x162033);
+  grid.position.y = -1.63;
+  scene.add(grid);
+
+  const bodyGroup = new THREE.Group();
+  scene.add(bodyGroup);
+
+  const baseMat = new THREE.MeshPhysicalMaterial({
+    color: 0x162033, roughness: 0.5, metalness: 0.25, transparent: true, opacity: 0.66,
+  });
+
+  function addBasePart(geo, pos, scale, rot) {
+    const m = new THREE.Mesh(geo, baseMat);
+    m.position.set(...pos);
+    if (scale) m.scale.set(...scale);
+    if (rot) m.rotation.set(...rot);
+    bodyGroup.add(m);
+  }
+
+  const sphere = new THREE.SphereGeometry(1, 24, 18);
+  const cyl = new THREE.CylinderGeometry(1, 1, 1, 20);
+
+  addBasePart(sphere, [0, 1.48, 0.02], [0.165, 0.205, 0.185]);
+  addBasePart(cyl, [0, 1.24, 0], [0.072, 0.22, 0.072]);
+  addBasePart(sphere, [0, 0.86, 0], [0.265, 0.295, 0.15]);
+  addBasePart(cyl, [0, 0.44, 0], [0.19, 0.50, 0.13]);
+  addBasePart(sphere, [0, 0.04, 0], [0.23, 0.165, 0.15]);
+  [-1, 1].forEach(s => {
+    addBasePart(sphere, [s * 0.47, 0.54, 0.0], [0.056, 0.058, 0.056]);
+    addBasePart(sphere, [s * 0.54, 0.11, 0.04], [0.045, 0.095, 0.032], [0, 0, s * 0.08]);
+    addBasePart(sphere, [s * 0.185, -0.84, 0.02], [0.072, 0.075, 0.075]);
+    addBasePart(cyl, [s * 0.19, -1.19, 0.015], [0.058, 0.62, 0.062]);
+    addBasePart(sphere, [s * 0.195, -1.55, 0.08], [0.068, 0.05, 0.135]);
+  });
+
+  const muscleMeshes = [];
+  const muscleGroupsMap = {};
+  const muscleMaterials = {};
+  const auraMaterials = {};
+
+  MUSCLE_GROUPS.forEach(mKey => {
+    muscleGroupsMap[mKey] = [];
+    const baseHex = heatColorHex(viewerState.volumes[mKey] || 0);
+    muscleMaterials[mKey] = new THREE.MeshPhysicalMaterial({
+      color: baseHex, emissive: baseHex, emissiveIntensity: 0.14,
+      roughness: 0.30, metalness: 0.12, clearcoat: 0.35, transparent: true, opacity: 1.0,
+    });
+    auraMaterials[mKey] = new THREE.MeshBasicMaterial({
+      color: 0xffe600, transparent: true, opacity: 0.0,
+      blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.FrontSide,
+    });
+  });
+
+  function addMuscle(mKey, pos, scale, rot = [0, 0, 0]) {
+    const mesh = new THREE.Mesh(sphere, muscleMaterials[mKey]);
+    mesh.position.set(...pos);
+    mesh.scale.set(...scale);
+    mesh.rotation.set(...rot);
+    mesh.userData = { muscleKey: mKey, baseScale: [...scale] };
+    bodyGroup.add(mesh);
+    muscleMeshes.push(mesh);
+
+    const aura = new THREE.Mesh(sphere, auraMaterials[mKey]);
+    aura.position.set(...pos);
+    aura.scale.set(scale[0] * 1.15, scale[1] * 1.15, scale[2] * 1.15);
+    aura.rotation.set(...rot);
+    aura.visible = false;
+    bodyGroup.add(aura);
+
+    muscleGroupsMap[mKey].push({ mesh, aura, baseScale: [...scale] });
+  }
+
+  [-1, 1].forEach(s => {
+    addMuscle("胸 (Chest)", [s * 0.155, 0.90, 0.138], [0.155, 0.125, 0.082], [0.08, -s * 0.22, -s * 0.08]);
+    addMuscle("胸 (Chest)", [s * 0.135, 1.01, 0.122], [0.125, 0.062, 0.062], [0.12, -s * 0.18, -s * 0.18]);
+  });
+  addMuscle("背 (Back)", [0, 0.94, -0.145], [0.165, 0.185, 0.072], [0, 0, 0]);
+  [-1, 1].forEach(s => {
+    addMuscle("背 (Back)", [s * 0.135, 1.13, -0.055], [0.145, 0.082, 0.075], [0.1, s * 0.15, -s * 0.42]);
+    addMuscle("背 (Back)", [s * 0.205, 0.72, -0.105], [0.145, 0.255, 0.092], [0.05, s * 0.38, s * 0.20]);
+    addMuscle("背 (Back)", [s * 0.075, 0.36, -0.125], [0.068, 0.215, 0.060], [0, 0, 0]);
+  });
+  [-1, 1].forEach(s => {
+    addMuscle("肩 (Shoulders)", [s * 0.345, 1.01, 0.065], [0.088, 0.112, 0.088], [0, 0, -s * 0.15]);
+    addMuscle("肩 (Shoulders)", [s * 0.385, 1.00, 0.0], [0.098, 0.128, 0.098], [0, 0, -s * 0.18]);
+    addMuscle("肩 (Shoulders)", [s * 0.345, 1.01, -0.065], [0.088, 0.112, 0.088], [0, 0, -s * 0.15]);
+  });
+  [-1, 1].forEach(s => {
+    addMuscle("手臂 (Arms)", [s * 0.435, 0.72, 0.042], [0.072, 0.185, 0.074], [0, 0, s * 0.10]);
+    addMuscle("手臂 (Arms)", [s * 0.435, 0.73, -0.046], [0.075, 0.195, 0.076], [0, 0, s * 0.10]);
+    addMuscle("手臂 (Arms)", [s * 0.495, 0.36, 0.018], [0.060, 0.205, 0.062], [-0.08, 0, s * 0.12]);
+  });
+  [-1, 1].forEach(s => {
+    addMuscle("核心 (Core)", [s * 0.062, 0.64, 0.145], [0.058, 0.072, 0.045]);
+    addMuscle("核心 (Core)", [s * 0.058, 0.48, 0.148], [0.056, 0.072, 0.045]);
+    addMuscle("核心 (Core)", [s * 0.052, 0.31, 0.142], [0.054, 0.088, 0.044]);
+    addMuscle("核心 (Core)", [s * 0.198, 0.45, 0.052], [0.070, 0.185, 0.092], [0, -s * 0.35, 0]);
+  });
+  [-1, 1].forEach(s => {
+    addMuscle("腿 (Legs)", [s * 0.21, -0.44, 0.058], [0.098, 0.34, 0.110], [0, 0, s * 0.04]);
+    addMuscle("腿 (Legs)", [s * 0.125, -0.46, 0.065], [0.082, 0.30, 0.100], [0, 0, -s * 0.03]);
+    addMuscle("腿 (Legs)", [s * 0.145, -0.06, -0.125], [0.132, 0.160, 0.110], [0, 0, 0]);
+    addMuscle("腿 (Legs)", [s * 0.175, -0.46, -0.068], [0.100, 0.32, 0.100], [0, 0, s * 0.02]);
+    addMuscle("腿 (Legs)", [s * 0.192, -1.11, -0.055], [0.078, 0.24, 0.082], [0, 0, 0]);
+  });
+
+  const raycaster = new THREE.Raycaster();
+  const mouse = new THREE.Vector2();
+  const hoverTip = document.getElementById("hoverTip");
+  let isDragging = false, movedDist = 0, prevX = 0, prevY = 0, hoveredMuscle = null;
+
+  function pickMuscle(clientX, clientY) {
+    const rect = canvas.getBoundingClientRect();
+    mouse.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+    mouse.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+    raycaster.setFromCamera(mouse, camera);
+    const hits = raycaster.intersectObjects(muscleMeshes, false);
+    return hits.length > 0 ? hits[0].object.userData.muscleKey : null;
+  }
+
+  canvas.addEventListener("pointerdown", e => {
+    isDragging = true; movedDist = 0; prevX = e.clientX; prevY = e.clientY;
+  });
+  window.addEventListener("pointermove", e => {
+    const rect = canvas.getBoundingClientRect();
+    if (isDragging) {
+      const dx = e.clientX - prevX, dy = e.clientY - prevY;
+      movedDist += Math.hypot(dx, dy);
+      prevX = e.clientX; prevY = e.clientY;
+      viewerState.targetYaw -= dx * 0.011;
+      viewerState.targetPitch = Math.max(-0.55, Math.min(0.65, viewerState.targetPitch + dy * 0.009));
+      viewerState.autoRotate = false;
+      document.getElementById("btnAuto").classList.remove("on");
+      hoverTip.style.display = "none";
+      return;
+    }
+    if (rect.width > 0 && e.clientX >= rect.left && e.clientX <= rect.right && e.clientY >= rect.top && e.clientY <= rect.bottom) {
+      const hit = pickMuscle(e.clientX, e.clientY);
+      hoveredMuscle = hit;
+      if (hit) {
+        canvas.style.cursor = "pointer";
+        const vol = viewerState.volumes[hit] || 0;
+        const rPct = (viewerState.recovery[hit] || { pct: 100 }).pct;
+        hoverTip.style.display = "block";
+        hoverTip.style.left = Math.min(rect.width - 185, e.clientX - rect.left + 14) + "px";
+        hoverTip.style.top = Math.max(8, e.clientY - rect.top - 14) + "px";
+        hoverTip.textContent = viewerState.viewMode === "recovery"
+          ? `${hit}｜恢復 ${rPct}%`
+          : `${hit}｜${fmtNum(vol, 1)} kg`;
+      } else {
+        canvas.style.cursor = "grab";
+        hoverTip.style.display = "none";
+      }
+    } else {
+      hoveredMuscle = null;
+      hoverTip.style.display = "none";
+    }
+  });
+  window.addEventListener("pointerup", e => {
+    if (isDragging && movedDist < 6) {
+      const hit = pickMuscle(e.clientX, e.clientY);
+      if (hit) selectMuscle(hit, false);
+    }
+    isDragging = false;
+  });
+  canvas.addEventListener("wheel", e => {
+    e.preventDefault();
+    userZoomOffset = Math.max(-2.0, Math.min(2.6, userZoomOffset + e.deltaY * 0.003));
+    updateAutoCamera();
+  }, { passive: false });
+
+  function updateAutoCamera() {
+    const w = wrap.clientWidth || 720;
+    const h = wrap.clientHeight || 415;
+    const aspect = w / h;
+    const halfFovRad = (camera.fov * Math.PI / 180) / 2;
+    const tanHalf = Math.tan(halfFovRad);
+    const distY = 2.02 / tanHalf;
+    const distX = 0.96 / (tanHalf * Math.max(aspect, 0.5));
+    camRadius = Math.max(3.6, Math.min(9.5, Math.max(distY, distX) + userZoomOffset));
+  }
+
+  function resize() {
+    const w = wrap.clientWidth || 720;
+    const h = wrap.clientHeight || 415;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    updateAutoCamera();
+  }
+  viewerState.resizeFn = resize;
+  resize();
+  window.addEventListener("resize", resize);
+
+  const clock = new THREE.Clock();
+  function animate() {
+    requestAnimationFrame(animate);
+    const t = clock.getElapsedTime();
+    if (viewerState.autoRotate) viewerState.targetYaw += 0.0045;
+    currentYaw += (viewerState.targetYaw - currentYaw) * 0.1;
+    currentPitch += (viewerState.targetPitch - currentPitch) * 0.1;
+
+    camera.position.x = camRadius * Math.sin(currentYaw) * Math.cos(currentPitch);
+    camera.position.y = 0.06 + camRadius * Math.sin(currentPitch);
+    camera.position.z = camRadius * Math.cos(currentYaw) * Math.cos(currentPitch);
+    camera.lookAt(0, 0.04, 0);
+
+    const wave = 0.5 + 0.5 * Math.sin(t * 5.0);
+    const secSet = new Set(viewerState.secondaryMuscles);
+
+    MUSCLE_GROUPS.forEach(mKey => {
+      const mat = muscleMaterials[mKey];
+      const auraMat = auraMaterials[mKey];
+      const items = muscleGroupsMap[mKey];
+      const vol = viewerState.volumes[mKey] || 0;
+      const recPct = (viewerState.recovery[mKey] || { pct: 100 }).pct;
+      const baseDisplayHex = viewerState.viewMode === "recovery" ? recColorHex(recPct) : heatColorHex(vol);
+
+      const isPrimary = mKey === viewerState.activeMuscle;
+      const isSecondary = secSet.has(mKey);
+      const isClicked = mKey === viewerState.selectedMuscle;
+      const isHovered = mKey === hoveredMuscle;
+
+      let showAura = false;
+      let scaleBoost = 1.0;
+
+      if (!viewerState.highlightOn) {
+        mat.color.setHex(baseDisplayHex);
+        mat.emissive.setHex(baseDisplayHex);
+        mat.emissiveIntensity = isHovered ? 0.34 : (isClicked ? 0.24 : 0.12);
+        mat.opacity = 0.96;
+      } else if (viewerState.viewMode === "focus") {
+        if (isPrimary) {
+          mat.color.setHex(0xfff04d); mat.emissive.setHex(0xffb700);
+          mat.emissiveIntensity = 0.70 + 0.44 * wave; mat.opacity = 1.0;
+          auraMat.color.setHex(0xffe600); auraMat.opacity = 0.24 + 0.34 * wave;
+          showAura = true; scaleBoost = 1.02 + 0.055 * wave;
+        } else if (isSecondary) {
+          mat.color.setHex(0x22f5ff); mat.emissive.setHex(0x00c8ff);
+          mat.emissiveIntensity = 0.54 + 0.34 * wave; mat.opacity = 1.0;
+          auraMat.color.setHex(0x00f5ff); auraMat.opacity = 0.18 + 0.24 * wave;
+          showAura = true; scaleBoost = 1.01 + 0.038 * wave;
+        } else if (isClicked) {
+          mat.color.setHex(0xe0f2fe); mat.emissive.setHex(0x38bdf8);
+          mat.emissiveIntensity = 0.56 + 0.30 * wave; mat.opacity = 0.98;
+          auraMat.color.setHex(0x7dd3fc); auraMat.opacity = 0.20 + 0.24 * wave;
+          showAura = true; scaleBoost = 1.02 + 0.035 * wave;
+        } else if (isHovered) {
+          mat.color.setHex(0x94a3b8); mat.emissive.setHex(0x38bdf8);
+          mat.emissiveIntensity = 0.30; mat.opacity = 0.65;
+        } else {
+          mat.color.setHex(0x1e293b); mat.emissive.setHex(0x0f172a);
+          mat.emissiveIntensity = 0.02; mat.opacity = 0.26;
+        }
+      } else {
+        mat.color.setHex(baseDisplayHex); mat.emissive.setHex(baseDisplayHex);
+        mat.emissiveIntensity = 0.18; mat.opacity = 0.96;
+        if (isPrimary || isClicked) {
+          auraMat.color.setHex(0xffffff); auraMat.opacity = 0.24 + 0.32 * wave;
+          showAura = true; scaleBoost = 1.02 + 0.05 * wave;
+        } else if (isSecondary) {
+          auraMat.color.setHex(0x00f5ff); auraMat.opacity = 0.18 + 0.22 * wave;
+          showAura = true; scaleBoost = 1.01 + 0.03 * wave;
+        }
+      }
+
+      items.forEach(({ mesh, aura, baseScale }) => {
+        mesh.scale.set(baseScale[0] * scaleBoost, baseScale[1] * scaleBoost, baseScale[2] * scaleBoost);
+        aura.visible = showAura;
+        if (showAura) {
+          const ab = scaleBoost * 1.15;
+          aura.scale.set(baseScale[0] * ab, baseScale[1] * ab, baseScale[2] * ab);
+        }
+      });
+    });
+
+    renderer.render(scene, camera);
+  }
+  animate();
+}
+
+// ==============================================================================
+// 5. Plotly.js 跨週雙軸趨勢圖、肌群佔比與雷達圖
+// ==============================================================================
+let plotlyReady = false;
+
+function renderCharts() {
+  if (!plotlyReady || typeof Plotly === "undefined") return;
+  const wdf = buildWeeklyRows();
+  const cfg = { responsive: true, displayModeBar: false };
+
+  // 1) Trend Chart
+  if (wdf.length === 0) {
+    Plotly.newPlot("trendChart", [], {
+      title: "📈 跨週總訓練容量 × RPE 疲勞趨勢（依日期自動分週彙整）",
+      height: 395,
+      xaxis: { visible: false },
+      yaxis: { visible: false },
+      annotations: [{
+        text: "尚無跨週趨勢資料<br>請於「今日訓練」結算本日，或點擊「🚀 載入 4 週歷程」",
+        xref: "paper", yref: "paper", x: 0.5, y: 0.5, showarrow: false,
+        font: { size: 14, color: "#64748b" },
+      }],
+    }, cfg);
+  } else {
+    const weeks = wdf.map(w => w.Week);
+    const vols = wdf.map(w => w.Total_Volume_kg);
+    const rpes = wdf.map(w => w.Avg_RPE);
+    const avgVol = vols.reduce((a, b) => a + b, 0) / vols.length;
+    const ymin = Math.max(0, Math.min(...vols) * 0.72);
+    const ymax = Math.max(100, Math.max(...vols) * 1.28);
+
+    Plotly.newPlot("trendChart", [
+      {
+        x: weeks,
+        y: vols,
+        type: "scatter",
+        mode: "lines+markers+text",
+        name: "週總訓練容量 (kg)",
+        text: wdf.map(w => `${fmtNum(w.Total_Volume_kg)} kg<br>(${w.Train_Days}天)`),
+        textposition: "top center",
+        line: { color: "#2563eb", width: 3.5, shape: "spline" },
+        marker: { size: 10, color: "#1d4ed8", line: { width: 2, color: "white" } },
+        fill: "tozeroy",
+        fillcolor: "rgba(37, 99, 235, 0.12)",
+        hovertemplate: "<b>%{x}</b><br>週總容量：%{y:,.1f} kg<extra></extra>",
+        yaxis: "y",
+      },
+      {
+        x: weeks,
+        y: rpes,
+        type: "scatter",
+        mode: "lines+markers",
+        name: "週平均 RPE 疲勞度",
+        line: { color: "#ef4444", width: 2.8, dash: "dot" },
+        marker: { size: 9, symbol: "diamond", color: "#dc2626" },
+        hovertemplate: "<b>%{x}</b><br>平均 RPE：%{y:.1f} / 10<extra></extra>",
+        yaxis: "y2",
+      },
+    ], {
+      title: "📈 跨週總訓練容量 × RPE 疲勞雙軸趨勢圖",
+      xaxis: { title: "時間週次（週一～週日）" },
+      yaxis: { title: "週總容量 (kg)", range: [ymin, ymax], side: "left" },
+      yaxis2: { title: "平均 RPE (5–10)", range: [5.0, 10.5], overlaying: "y", side: "right", showgrid: false },
+      height: 395,
+      margin: { l: 55, r: 55, t: 55, b: 45 },
+      legend: { orientation: "h", yanchor: "bottom", y: 1.02, xanchor: "right", x: 1 },
+      shapes: [{
+        type: "line", xref: "paper", x0: 0, x1: 1, yref: "y", y0: avgVol, y1: avgVol,
+        line: { color: "#94a3b8", dash: "dash", width: 1.5 },
+      }],
+      annotations: [{
+        xref: "paper", x: 0.99, yref: "y", y: avgVol, xanchor: "right", yanchor: "top",
+        text: `平均週容量 ${fmtNum(avgVol)} kg`, showarrow: false, font: { size: 12, color: "#64748b" },
+      }],
+    }, cfg);
+  }
+
+  // 2) Muscle Breakdown & 3) Radar
+  let sums = null, pieTitle = "🎯 各肌群刺激佔比", radarTitle = "🕸️ 六大肌群平衡雷達圖";
+  if (state.records.length > 0) {
+    sums = computeMuscleVolumesFromRecords(state.records);
+    pieTitle = "🎯 本日各肌群刺激佔比（含協同分攤）";
+    radarTitle = "🕸️ 本日六大肌群平衡雷達圖（含協同）";
+  } else if (wdf.length > 0) {
+    const latest = wdf[wdf.length - 1];
+    sums = Object.fromEntries(MUSCLE_GROUPS.map(m => [m, Number(latest[m] || 0)]));
+    const wkShort = latest.Week.split(" ")[0];
+    pieTitle = `🎯 ${wkShort} 各肌群刺激佔比`;
+    radarTitle = `🕸️ ${wkShort} 六大肌群平衡雷達圖`;
+  }
+
+  if (!sums) {
+    Plotly.newPlot("muscleChart", [], {
+      title: pieTitle, height: 345, xaxis: { visible: false }, yaxis: { visible: false },
+      annotations: [{ text: "尚無肌群數據<br>新增動作後將即時顯示佔比", xref: "paper", yref: "paper", x: 0.5, y: 0.5, showarrow: false, font: { size: 13, color: "#64748b" } }],
+    }, cfg);
+    Plotly.newPlot("radarChart", [], {
+      title: radarTitle, height: 345, xaxis: { visible: false }, yaxis: { visible: false },
+      annotations: [{ text: "尚無肌群數據<br>新增動作或載入歷程後即時繪製", xref: "paper", yref: "paper", x: 0.5, y: 0.5, showarrow: false, font: { size: 13, color: "#64748b" } }],
+    }, cfg);
+    return;
+  }
+
+  const pLabels = Object.entries(sums).filter(([, v]) => v > 0).map(([k]) => k);
+  const pVals = Object.entries(sums).filter(([, v]) => v > 0).map(([, v]) => v);
+  Plotly.newPlot("muscleChart", [{
+    type: "pie",
+    labels: pLabels.length ? pLabels : ["尚無資料"],
+    values: pVals.length ? pVals : [1],
+    hole: 0.52,
+    textinfo: "label+percent",
+    hovertemplate: "<b>%{label}</b><br>容量：%{value:,.1f} kg (%{percent})<extra></extra>",
+  }], {
+    title: pieTitle, height: 345, margin: { l: 20, r: 20, t: 50, b: 20 }, showlegend: false,
+  }, cfg);
+
+  const rLabels = MUSCLE_GROUPS.map(shortMuscleName);
+  const rVals = MUSCLE_GROUPS.map(m => sums[m]);
+  Plotly.newPlot("radarChart", [{
+    type: "scatterpolar",
+    r: [...rVals, rVals[0]],
+    theta: [...rLabels, rLabels[0]],
+    fill: "toself",
+    fillcolor: "rgba(37, 99, 235, 0.22)",
+    line: { color: "#2563eb", width: 2.5 },
+    marker: { size: 7, color: "#1d4ed8" },
+    hovertemplate: "<b>%{theta}</b>：%{r:,.0f} kg<extra></extra>",
+  }], {
+    title: radarTitle, height: 345, margin: { l: 35, r: 35, t: 50, b: 22 },
+    polar: { radialaxis: { visible: true, rangemode: "tozero" } }, showlegend: false,
+  }, cfg);
+}
+
+// ==============================================================================
+// 6. 閉環 Actionable AI 教練：自動排課 ＋ Gemini API / 內建引擎 ＋ 多輪對話
+// ==============================================================================
+function roundPlate(val) { return Math.max(2.5, Math.round(val / 2.5) * 2.5); }
+
+function buildStructuredNextWeekPlan(wdf, records, goal, trainDateStr) {
+  const fatigue = computeFatigueStatus(wdf, records);
+  const { date: dObj } = parseDateSafe(trainDateStr);
+  const dFmt = formatDateUTC(dObj);
+
+  let latestMuscles, baseVol;
+  if (wdf.length > 0) {
+    const last = wdf[wdf.length - 1];
+    latestMuscles = Object.fromEntries(MUSCLE_GROUPS.map(m => [m, Number(last[m] || 0)]));
+    baseVol = Number(last.Total_Volume_kg || 0);
+  } else {
+    latestMuscles = computeMuscleVolumesFromRecords(records);
+    baseVol = records.reduce((a, r) => a + Number(r[8] || 0), 0);
+  }
+
+  const sortedMuscles = Object.entries(latestMuscles).sort((a, b) => a[1] - b[1]);
+  const weakest1 = sortedMuscles[0][0];
+  const weakest2 = sortedMuscles[1][0];
+  const strongest = sortedMuscles[sortedMuscles.length - 1][0];
+
+  const isDeload = fatigue.level === "high";
+  let modeName, wMult, sDelta, targetRpe, rationaleTag;
+  if (isDeload) {
+    modeName = "🌿 減壓恢復週（Deload）"; wMult = 0.80; sDelta = -1; targetRpe = 6.5;
+    rationaleTag = "高疲勞降載 30% 促進超補償";
+  } else if (goal === "最大肌力突破") {
+    modeName = "⚡ 最大肌力漸進週（Strength）"; wMult = 1.05; sDelta = 0; targetRpe = 8.5;
+    rationaleTag = "提升強度至 5–6 RM 區間";
+  } else if (goal === "減脂維持期") {
+    modeName = "🔥 減脂保肌維持週（Cut Maintain）"; wMult = 1.00; sDelta = 0; targetRpe = 7.5;
+    rationaleTag = "維持主項重量、控制疲勞";
+  } else {
+    modeName = "💪 肌肥大漸進超負荷週（Hypertrophy）"; wMult = 1.035; sDelta = 0; targetRpe = 8.0;
+    rationaleTag = "漸進超負荷 +2.5kg 刺激肌肥大";
+  }
+
+  const muscleDefaultEx = {
+    "胸 (Chest)": ["平板槓鈴臥推", ["肩 (Shoulders)", "手臂 (Arms)"], 70.0, 8, 4],
+    "背 (Back)": ["槓鈴划船", ["手臂 (Arms)", "核心 (Core)"], 60.0, 10, 4],
+    "腿 (Legs)": ["傳統硬舉", ["背 (Back)", "核心 (Core)"], 95.0, 6, 4],
+    "肩 (Shoulders)": ["啞鈴肩推", ["手臂 (Arms)", "核心 (Core)"], 18.0, 10, 4],
+    "手臂 (Arms)": ["三頭肌下壓", [], 25.0, 12, 3],
+    "核心 (Core)": ["滑輪捲腹", [], 30.0, 15, 3],
+  };
+
+  const userExMap = {};
+  for (const r of records) {
+    userExMap[r[2]] = [r[1], parseSecondaryFromLabel(r[3]), Number(r[4]), Number(r[5]), Number(r[6])];
+  }
+
+  const chosenMuscles = [];
+  for (const m of ["胸 (Chest)", "背 (Back)", "腿 (Legs)", weakest1, weakest2]) {
+    if (!chosenMuscles.includes(m)) chosenMuscles.push(m);
+  }
+  for (const m of MUSCLE_GROUPS) {
+    if (chosenMuscles.length >= 5) break;
+    if (!chosenMuscles.includes(m)) chosenMuscles.push(m);
+  }
+
+  const planRows = [];
+  const importRecords = [];
+  const tsStr = `${dFmt} ${nowTimeStr()}`;
+  chosenMuscles.slice(0, 5).forEach((m, idx) => {
+    const [exName, secList, baseW, baseR, baseS] = userExMap[m] || muscleDefaultEx[m];
+    let newW = roundPlate(baseW * wMult);
+    if (!isDeload && newW <= baseW && goal !== "減脂維持期") newW = baseW + 2.5;
+    const newR = (goal === "最大肌力突破" && !isDeload && idx < 3) ? 5 : baseR;
+    let newS = Math.max(2, baseS + sDelta);
+    let note = rationaleTag;
+    if ((m === weakest1 || m === weakest2) && !isDeload) {
+      newS = Math.min(5, newS + 1);
+      note = `針對弱勢肌群（${shortMuscleName(m)}）補強 +1 組`;
+    } else if (m === strongest && !isDeload) {
+      note = "優勢肌群維持穩定漸進";
+    }
+    const vol = Math.round(newW * newR * newS * 10) / 10;
+    const est1rm = Math.round((newR === 1 ? newW : newW * (1 + newR / 30.0)) * 10) / 10;
+    const secLbl = formatSecondaryLabel(secList);
+    planRows.push([exName, m, secLbl, newW, newR, newS, targetRpe, vol, note]);
+    importRecords.push([tsStr, exName, m, secLbl, newW, newR, newS, targetRpe, vol, est1rm]);
+  });
+
+  const planVol = planRows.reduce((a, r) => a + Number(r[7]), 0);
+  return {
+    planRows,
+    importRecords,
+    meta: {
+      modeName, fatigue, baseVol, planVol, weakest1, weakest2, strongest, latestMuscles,
+    },
+  };
+}
+
+async function callGeminiBrowserAPI(apiKey, prompt) {
+  const models = ["gemini-2.5-flash", "gemini-2.0-flash"];
+  let lastErr = null;
+  for (const model of models) {
+    try {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey.trim())}`;
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] }),
+      });
+      if (!res.ok) {
+        const errTxt = await res.text();
+        throw new Error(`HTTP ${res.status}: ${errTxt.slice(0, 120)}`);
+      }
+      const data = await res.json();
+      const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (text) return text;
+      throw new Error("Empty response");
+    } catch (e) {
+      lastErr = e;
+    }
+  }
+  throw lastErr || new Error("Gemini API 呼叫失敗");
+}
+
+async function generateAIAdvice() {
+  const wdf = buildWeeklyRows();
+  const trainDateStr = document.getElementById("trainDateInput").value || todayTwStr();
+  const goal = document.getElementById("goalSelect").value;
+  const apiKey = document.getElementById("apiKeyInput").value.trim();
+
+  if (wdf.length === 0 && state.records.length === 0) {
+    document.getElementById("aiOutput").innerHTML = renderSimpleMarkdown(
+      "⚠️ 目前尚無任何訓練紀錄！請先於「今日訓練與 3D 肌肉模型」新增動作，或點擊 **「🚀 載入 4 週歷程」** 後再執行診斷。"
+    );
+    state.aiPlanRows = [];
+    state.aiPlanImportRecords = [];
+    renderAllTables();
+    return;
+  }
+
+  const { planRows, importRecords, meta } = buildStructuredNextWeekPlan(wdf, state.records, goal, trainDateStr);
+  state.aiPlanRows = planRows;
+  state.aiPlanImportRecords = importRecords;
+  renderAllTables();
+
+  const recMap = computeMuscleRecovery(state.dailyRows, state.records, trainDateStr);
+  const readyList = MUSCLE_GROUPS.filter(m => recMap[m].pct >= 90).map(shortMuscleName);
+  const tiredList = MUSCLE_GROUPS.filter(m => recMap[m].pct < 60).map(m => `${shortMuscleName(m)}(${recMap[m].pct}%)`);
+
+  const mMap = meta.latestMuscles;
+  const pushVol = mMap["胸 (Chest)"] + mMap["肩 (Shoulders)"];
+  const pullVol = mMap["背 (Back)"];
+  const pushPullStr = pullVol > 0 ? `推/拉比約 **${(pushVol / pullVol).toFixed(2)} : 1**` : "背部訓練尚未建立";
+  const upperVol = mMap["胸 (Chest)"] + mMap["背 (Back)"] + mMap["肩 (Shoulders)"] + mMap["手臂 (Arms)"];
+  const lowerVol = mMap["腿 (Legs)"];
+  const upLowStr = lowerVol > 0 ? `上/下肢比約 **${(upperVol / lowerVol).toFixed(2)} : 1**` : "腿部訓練量為 0";
+
+  let llmNote = "";
+  if (apiKey) {
+    document.getElementById("aiOutput").innerHTML = "⏳ 正在透過 Gemini AI 生成深度診斷報告...";
+    try {
+      const histText = wdf.slice(-6).map(w => `${w.Week}: ${w.Total_Volume_kg}kg, RPE ${w.Avg_RPE}`).join("\n") || "尚無歷史週次";
+      const prompt = `你是專業肌力與體能教練。請用繁體中文條列式分析：\n- 目標：${goal}｜疲勞狀態：${meta.fatigue.title}\n- 恢復度充沛肌群：${readyList.join(", ")}｜疲勞中：${tiredList.join(", ")}\n- 歷史週紀錄：\n${histText}\n請提供：1) 超負荷與疲勞判讀 2) 肌群平衡建議 3) 下週執行重點。`;
+      const text = await callGeminiBrowserAPI(apiKey, prompt);
+      document.getElementById("aiOutput").innerHTML = renderSimpleMarkdown(`### 🤖 Gemini AI 教練深度診斷（模式：${meta.modeName}）\n\n${text}`);
+      return;
+    } catch (e) {
+      llmNote = `> ℹ️ 已自動使用**內建智慧教練引擎**產出診斷（外部 API 訊息：\`${e.message}\`）。\n\n`;
+    }
+  }
+
+  let growthText;
+  if (wdf.length >= 2 && wdf[wdf.length - 2].Total_Volume_kg > 0) {
+    const v1 = wdf[wdf.length - 2].Total_Volume_kg;
+    const v2 = wdf[wdf.length - 1].Total_Volume_kg;
+    const g = ((v2 - v1) / v1) * 100;
+    growthText = `（較前一週 **${g >= 0 ? "+" : ""}${g.toFixed(1)}%**）`;
+  } else if (wdf.length === 1) {
+    growthText = "（已建立首週基準）";
+  } else {
+    growthText = "（以本日暫存課表計算）";
+  }
+
+  const readyStr = readyList.length ? readyList.join("、") : "皆在恢復中";
+  const tiredStr = tiredList.length ? tiredList.join("、") : "無過度疲勞肌群";
+
+  const report = `${llmNote}### 🧠 AI 智慧教練診斷報告｜${meta.modeName}
+**目前目標**：\`${goal}\` ｜ **疲勞狀態**：${meta.fatigue.title}
+
+1. **📈 漸進式超負荷與恢復狀態判讀**
+- 最新週總容量 **${fmtNum(meta.baseVol)} kg** ${growthText}，急性/慢性負荷比 **${meta.fatigue.acwr.toFixed(2)}**。
+- **生理恢復即時掃描**：🟢 適合開練（**${readyStr}**）｜🔴 疲勞恢復中（**${tiredStr}**）。
+- ${meta.fatigue.desc}
+
+2. **⚖️ 六大肌群結構與推拉平衡分析**
+- 優勢肌群：**${meta.strongest}**（${fmtNum(mMap[meta.strongest])} kg）｜弱勢補強：**${meta.weakest1}**（${fmtNum(mMap[meta.weakest1])} kg）、**${meta.weakest2}**（${fmtNum(mMap[meta.weakest2])} kg）。
+- 平衡比例：${pushPullStr}；${upLowStr}。
+
+3. **⚡ 可執行下週處方（已自動生成於下方課表）**
+- 建議單日主課表容量：**${fmtNum(meta.planVol)} kg**（含複合動作主導與協同規劃）。
+- 👉 點擊 **「⚡ 一鍵匯入 AI 建議課表到今日訓練」** 即可直接套用並聯動 3D 模型！`;
+
+  document.getElementById("aiOutput").innerHTML = renderSimpleMarkdown(report);
+}
+
+function renderChat() {
+  const win = document.getElementById("chatWindow");
+  win.innerHTML = state.chatHistory.map(m => {
+    const inner = m.role === "assistant" ? renderSimpleMarkdown(m.content) : escapeHtml(m.content);
+    return `<div class="chat-msg ${m.role}">${inner}</div>`;
+  }).join("");
+  win.scrollTop = win.scrollHeight;
+}
+
+async function sendCoachChat(userMsg) {
+  const msgClean = String(userMsg || "").trim();
+  if (!msgClean) return;
+  document.getElementById("chatInput").value = "";
+  state.chatHistory.push({ role: "user", content: msgClean });
+  renderChat();
+
+  const wdf = buildWeeklyRows();
+  const trainDateStr = document.getElementById("trainDateInput").value || todayTwStr();
+  const goal = document.getElementById("goalSelect").value;
+  const apiKey = document.getElementById("apiKeyInput").value.trim();
+  const recMap = computeMuscleRecovery(state.dailyRows, state.records, trainDateStr);
+  const readyMuscles = MUSCLE_GROUPS.filter(m => recMap[m].pct >= 90);
+  const fatigue = computeFatigueStatus(wdf, state.records);
+
+  let latestM, baseVol, weeksN;
+  if (wdf.length > 0) {
+    const last = wdf[wdf.length - 1];
+    latestM = Object.fromEntries(MUSCLE_GROUPS.map(m => [m, Number(last[m] || 0)]));
+    baseVol = Number(last.Total_Volume_kg || 0);
+    weeksN = wdf.length;
+  } else {
+    latestM = computeMuscleVolumesFromRecords(state.records);
+    baseVol = state.records.reduce((a, r) => a + Number(r[8] || 0), 0);
+    weeksN = 0;
+  }
+
+  const sortedM = Object.entries(latestM).sort((a, b) => a[1] - b[1]);
+  const weakest = sortedM[0][0];
+  const strongest = sortedM[sortedM.length - 1][0];
+  const pushV = latestM["胸 (Chest)"] + latestM["肩 (Shoulders)"];
+  const pullV = latestM["背 (Back)"];
+
+  let reply = null;
+  if (apiKey) {
+    try {
+      const ctx = `你是專業肌力教練，請用繁體中文精簡回答。\n目標：${goal}｜累積週數：${weeksN}｜基準週容量：${fmtNum(baseVol)} kg｜疲勞狀態：${fatigue.title}\n今日已完全恢復肌群：${readyMuscles.join(", ")}\n各肌群容量：${JSON.stringify(latestM)}\n提問：${msgClean}`;
+      reply = await callGeminiBrowserAPI(apiKey, ctx);
+    } catch (e) {
+      reply = null;
+    }
+  }
+
+  if (!reply) {
+    const q = msgClean.toLowerCase();
+    if (["今天練", "練什麼", "恢復", "適合練"].some(k => q.includes(k))) {
+      const readyTxt = readyMuscles.length ? readyMuscles.join("、") : "目前各肌群仍在恢復中，建議安排輕度伸展或核心活動";
+      const recLines = MUSCLE_GROUPS.map(m => `- **${m}**：恢復 **${recMap[m].pct}%**（${recMap[m].status}｜上次：${recMap[m].last_date}）`).join("\n");
+      reply = `### 🔋 依今日（${trainDateStr}）肌群恢復度推薦\n**最適合優先開練（恢復 ≥ 90%）**：**${readyTxt}**\n\n${recLines}\n\n👉 你也可以切回第 1 分頁點選 3D 模型上方的 **「🔋 恢復狀態」**，綠色的肌群就是今天最推薦開練的部位！`;
+    } else if (["肩", "旋轉肌", "臥推換", "手腕"].some(k => q.includes(k))) {
+      reply = `### 🩺 關節友善替換建議（肩部保護）\n臥推屬於「胸＋前三角＋三頭」複合推舉，若肩前側痠痛建議降低肩外展壓力：\n1. **平板槓鈴臥推 ➔ 改為「中立握法啞鈴臥推」或「地板啞鈴臥推」**：手肘內收約 45°，顯著減輕肩前側剪力。\n2. **啞鈴肩推 ➔ 改為「上斜 60° 啞鈴推舉」**，並加 2 組 **臉拉（Face Pull）** 強化後三角穩定。\n3. 依你的數據（推舉 ${fmtNum(pushV)} kg vs 背部 ${fmtNum(pullV)} kg），加強背部拉舉也能改善肩部緊繃！`;
+    } else if (["膝", "深蹲換", "下背", "腰", "硬舉換"].some(k => q.includes(k))) {
+      reply = `### 🩺 下肢與腰椎友善替換建議\n- **膝蓋不適**：將槓鈴深蹲改為 **「箱式深蹲」** 或 **「臀推＋羅馬尼亞硬舉」**，減少膝關節前移負荷。\n- **下背緊繃**：傳統硬舉同時高度徵召腿部與下背豎脊肌，不適時可改為 **「保加利亞分腿蹲」** 或 **「器械腿推」**。`;
+    } else if (["減壓", "deload", "累", "疲勞", "過度訓練", "rpe"].some(k => q.includes(k))) {
+      reply = `### 🔋 個人化疲勞與減壓週（Deload）判斷\n- **目前狀態**：${fatigue.title}（累積 ${weeksN} 週，最新週容量 **${fmtNum(baseVol)} kg**）。\n- **建議**：${fatigue.desc}\n- **執行方式**：維持原動作，將重量降至 75%～80% 或組數減半（目標週容量約 **${fmtNum(baseVol * 0.68)} kg**，RPE 6～7），休息一週後常迎來肌力新高！`;
+    } else if (["弱", "平衡", "推拉", "比例", "哪個肌群", "不足"].some(k => q.includes(k))) {
+      const ratioTxt = pullV > 0 ? `${(pushV / pullV).toFixed(2)} : 1` : "背部尚未記錄";
+      reply = `### ⚖️ 依據你的歷史數據：肌群平衡即時診斷\n- **最強勢肌群**：**${strongest}**（${fmtNum(latestM[strongest])} kg）\n- **最需補強肌群**：**${weakest}**（${fmtNum(latestM[weakest])} kg）\n- **推拉比（胸＋肩 vs 背）**：**${ratioTxt}**（建議維持在 1:1 左右）。\n- **處方**：建議下週將 **${weakest}** 排在課表前面優先訓練並多加 2～3 組！`;
+    } else if (["30", "時間", "濃縮", "快速", "趕時間", "精華"].some(k => q.includes(k))) {
+      reply = `### ⏱️ 30 分鐘高效率複合動作濃縮課表（目標：${goal}）\n利用複合動作＋拮抗肌超級組節省 40% 時間：\n1. **超級組 A（12 分鐘）**：\`平板槓鈴臥推\` 3×8 ＋ \`槓鈴划船\` 3×10\n2. **超級組 B（12 分鐘）**：\`傳統硬舉\` 3×6 ＋ \`啞鈴肩推\` 3×10\n3. **收尾（6 分鐘）**：\`滑輪捲腹\` 3×15\n👉 30 分鐘完整覆蓋全身 6 大肌群！`;
+    } else {
+      const readyShort = readyMuscles.length ? readyMuscles.map(shortMuscleName).join("、") : "皆恢復中";
+      reply = `### 🤖 智慧教練回覆（已同步你的最新狀態）\n累積 **${weeksN} 週**｜最新週容量 **${fmtNum(baseVol)} kg**｜狀態：**${fatigue.title}**｜今日已恢復：**${readyShort}**｜最弱肌群：**${weakest}**。\n\n針對「*${msgClean}*」：在 **${goal}** 階段建議善用複合動作，並優先補強 **${weakest}**。你也可以直接問：**「今天最適合練哪裡」**、**「右肩痠臥推怎麼換」**、**「需要減壓週嗎」**！`;
+    }
+  }
+
+  state.chatHistory.push({ role: "assistant", content: reply });
+  renderChat();
+}
+
+// ==============================================================================
+// 7. 表單互動輔助與事件處理
+// ==============================================================================
+function getSelectedSecondaryMuscles() {
+  return Array.from(document.querySelectorAll('#secondaryCheckboxes input[type="checkbox"]:checked')).map(el => el.value);
+}
+
+function setSelectedSecondaryMuscles(list) {
+  const s = new Set(list || []);
+  document.querySelectorAll('#secondaryCheckboxes input[type="checkbox"]').forEach(el => {
+    el.checked = s.has(el.value);
+    el.parentElement.classList.toggle("checked", el.checked);
+  });
+}
+
+function updateWeekNotice() {
+  const dateStr = document.getElementById("trainDateInput").value;
+  const { date: dObj, ok } = parseDateSafe(dateStr);
+  const dFmt = formatDateUTC(dObj);
+  const wdf = buildWeeklyRows();
+  let { notice } = checkWeekRolloverNotice(wdf, dFmt);
+  if (!ok) notice = `⚠️ 請用 YYYY-MM-DD 格式（暫以 ${dFmt} 計算）｜${notice}`;
+  document.getElementById("weekNoticeBox").value = notice;
+  return { dObj, dFmt, notice };
+}
+
+function refreshAllViews(opts3D = {}) {
+  updateWeekNotice();
+  renderKPI();
+  renderCalendarHeatmap();
+  renderAllTables();
+  update3DData(opts3D);
+  renderCharts();
+  saveToStorage();
+}
+
+function initUI() {
+  loadFromStorage();
+
+  // Populate dropdowns & checkboxes
+  const quickSel = document.getElementById("quickSelect");
+  Object.keys(QUICK_EXERCISES).forEach(k => {
+    const opt = document.createElement("option");
+    opt.value = k; opt.textContent = k;
+    quickSel.appendChild(opt);
+  });
+  quickSel.value = "平板槓鈴臥推";
+
+  const mSel = document.getElementById("muscleSelect");
+  MUSCLE_GROUPS.forEach(m => {
+    const opt = document.createElement("option");
+    opt.value = m; opt.textContent = m;
+    mSel.appendChild(opt);
+  });
+  mSel.value = "胸 (Chest)";
+
+  const cbWrap = document.getElementById("secondaryCheckboxes");
+  MUSCLE_GROUPS.forEach(m => {
+    const lbl = document.createElement("label");
+    lbl.className = "cb-pill";
+    const inp = document.createElement("input");
+    inp.type = "checkbox";
+    inp.value = m;
+    inp.onchange = () => {
+      lbl.classList.toggle("checked", inp.checked);
+      onManualMuscleChange();
+    };
+    lbl.appendChild(inp);
+    lbl.appendChild(document.createTextNode(m));
+    cbWrap.appendChild(lbl);
+  });
+  setSelectedSecondaryMuscles(["肩 (Shoulders)", "手臂 (Arms)"]);
+
+  // Init date
+  const initToday = todayTwStr();
+  document.getElementById("trainDateInput").value = initToday;
+  const { notice } = updateWeekNotice();
+  document.getElementById("syncStatusBox").value = `🕒 目前系統時間（台灣）：${nowDatetimeStr()}｜${notice}`;
+
+  // Tabs switching
+  document.querySelectorAll(".tab-btn").forEach(btn => {
+    btn.onclick = () => {
+      const target = btn.dataset.tab;
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b === btn));
+      document.querySelectorAll(".tab-pane").forEach(p => p.classList.toggle("active", p.id === target));
+      if (target === "tab1" && viewerState.resizeFn) setTimeout(() => viewerState.resizeFn(), 30);
+      if (target === "tab2") setTimeout(() => renderCharts(), 30);
+    };
+  });
+
+  // 3D Mode & Camera Controls
+  document.getElementById("btnModeFocus").onclick = () => { viewerState.viewMode = "focus"; viewerState.highlightOn = true; updateCalloutAndControls(); };
+  document.getElementById("btnModeHeat").onclick = () => { viewerState.viewMode = "heat"; viewerState.highlightOn = false; updateCalloutAndControls(); };
+  document.getElementById("btnModeRec").onclick = () => { viewerState.viewMode = "recovery"; viewerState.highlightOn = false; updateCalloutAndControls(); };
+  document.getElementById("btnHighlightToggle").onclick = () => { viewerState.highlightOn = !viewerState.highlightOn; updateCalloutAndControls(); };
+  document.getElementById("btnFront").onclick = () => { viewerState.autoRotate = false; document.getElementById("btnAuto").classList.remove("on"); viewerState.targetYaw = 0; viewerState.targetPitch = 0.08; };
+  document.getElementById("btnBack").onclick = () => { viewerState.autoRotate = false; document.getElementById("btnAuto").classList.remove("on"); viewerState.targetYaw = Math.PI; viewerState.targetPitch = 0.08; };
+  document.getElementById("btnSide").onclick = () => { viewerState.autoRotate = false; document.getElementById("btnAuto").classList.remove("on"); viewerState.targetYaw = Math.PI / 2; viewerState.targetPitch = 0.08; };
+  document.getElementById("btnAuto").onclick = () => { viewerState.autoRotate = !viewerState.autoRotate; document.getElementById("btnAuto").classList.toggle("on", viewerState.autoRotate); };
+
+  // Date Events
+  function handleDateShift(delta) {
+    let newD;
+    if (delta === 0) {
+      const t = nowTwDateObj();
+      newD = new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth(), t.getUTCDate()));
+    } else {
+      const { date: baseD } = parseDateSafe(document.getElementById("trainDateInput").value);
+      newD = addDaysUTC(baseD, delta);
+    }
+    const newStr = formatDateUTC(newD);
+    document.getElementById("trainDateInput").value = newStr;
+    refreshAllViews({
+      activeMuscle: document.getElementById("muscleSelect").value,
+      secondaryMuscles: getSelectedSecondaryMuscles(),
+      activeExercise: document.getElementById("exInput").value.trim(),
+      refDateStr: newStr,
+      reorient: false,
+    });
+  }
+  document.getElementById("trainDateInput").addEventListener("change", () => {
+    refreshAllViews({
+      activeMuscle: document.getElementById("muscleSelect").value,
+      secondaryMuscles: getSelectedSecondaryMuscles(),
+      activeExercise: document.getElementById("exInput").value.trim(),
+      reorient: false,
+    });
+  });
+  document.getElementById("btnDateToday").onclick = () => handleDateShift(0);
+  document.getElementById("btnDateNextDay").onclick = () => handleDateShift(1);
+  document.getElementById("btnDateNextWeek").onclick = () => handleDateShift(7);
+
+  // Exercise / Muscle Events
+  quickSel.addEventListener("change", () => {
+    const q = quickSel.value;
+    const cfg = QUICK_EXERCISES[q];
+    if (!cfg) return;
+    document.getElementById("exInput").value = q;
+    document.getElementById("muscleSelect").value = cfg.primary;
+    setSelectedSecondaryMuscles(cfg.secondary);
+    document.getElementById("weightInput").value = cfg.w;
+    document.getElementById("repsInput").value = cfg.r;
+    document.getElementById("setsInput").value = cfg.s;
+    state.lastSig = `${cfg.primary}|${[...cfg.secondary].sort().join("|")}`;
+    update3DData({
+      activeMuscle: cfg.primary,
+      secondaryMuscles: cfg.secondary,
+      activeExercise: q,
+      defaultMode: "focus",
+    });
+  });
+
+  document.getElementById("exInput").addEventListener("input", () => {
+    const txt = document.getElementById("exInput").value;
+    const { primary, secondary } = inferMusclesFromText(txt);
+    if (primary) {
+      const sig = `${primary}|${[...secondary].sort().join("|")}`;
+      if (sig !== state.lastSig) {
+        state.lastSig = sig;
+        document.getElementById("muscleSelect").value = primary;
+        setSelectedSecondaryMuscles(secondary);
+        update3DData({
+          activeMuscle: primary,
+          secondaryMuscles: secondary,
+          activeExercise: txt.trim(),
+          defaultMode: "focus",
+        });
+      }
+    }
+  });
+
+  function onManualMuscleChange() {
+    const prim = document.getElementById("muscleSelect").value;
+    const secsClean = getSelectedSecondaryMuscles().filter(m => m !== prim);
+    setSelectedSecondaryMuscles(secsClean);
+    state.lastSig = `${prim}|${[...secsClean].sort().join("|")}`;
+    update3DData({
+      activeMuscle: prim,
+      secondaryMuscles: secsClean,
+      activeExercise: document.getElementById("exInput").value.trim(),
+      defaultMode: "focus",
+    });
+  }
+  mSel.addEventListener("change", onManualMuscleChange);
+
+  const rpeSlider = document.getElementById("rpeSlider");
+  rpeSlider.addEventListener("input", () => {
+    document.getElementById("rpeValueBadge").textContent = Number(rpeSlider.value).toFixed(1);
+  });
+
+  // Add Exercise
+  document.getElementById("btnAddEx").onclick = () => {
+    const ex = document.getElementById("exInput").value.trim();
+    const prim = document.getElementById("muscleSelect").value;
+    const secClean = getSelectedSecondaryMuscles().filter(m => m !== prim);
+    const w = parseFloat(document.getElementById("weightInput").value);
+    const r = parseInt(document.getElementById("repsInput").value, 10);
+    const s = parseInt(document.getElementById("setsInput").value, 10);
+    const rpeVal = parseFloat(document.getElementById("rpeSlider").value);
+    const { dFmt } = updateWeekNotice();
+
+    if (!ex) {
+      document.getElementById("statusBox").textContent = "⚠️ 請輸入訓練動作名稱！";
+      return;
+    }
+    if (!(w > 0) || !(r > 0) || !(s > 0)) {
+      document.getElementById("statusBox").textContent = "⚠️ 重量、次數與組數必須大於 0！";
+      return;
+    }
+
+    const vol = Math.round(w * r * s * 10) / 10;
+    const est1rm = Math.round((r === 1 ? w : w * (1 + r / 30.0)) * 10) / 10;
+    const secLabel = formatSecondaryLabel(secClean);
+    const ts = `${dFmt} ${nowTimeStr()}`;
+    state.records.push([ts, ex, prim, secLabel, w, r, s, rpeVal, vol, est1rm]);
+
+    const todaySum = state.records.reduce((a, row) => a + Number(row[8]), 0);
+    const avgRpe = state.records.reduce((a, row) => a + Number(row[7]), 0) / state.records.length;
+    const synTxt = secClean.length ? `＋協同(${secLabel})` : "（孤立動作）";
+    document.getElementById("statusBox").textContent =
+      `✔️ [${ts}] 已加入【${ex}】主導：${shortMuscleName(prim)}${synTxt}｜小計 ${fmtNum(vol, 1)} kg｜預估 1RM ${est1rm} kg｜RPE ${rpeVal.toFixed(1)}｜本日累積：${fmtNum(todaySum, 1)} kg（平均 RPE ${avgRpe.toFixed(1)}）`;
+
+    refreshAllViews({
+      activeMuscle: prim,
+      secondaryMuscles: secClean,
+      activeExercise: ex,
+      defaultMode: "focus",
+      refDateStr: dFmt,
+    });
+  };
+
+  // Sample Workout
+  document.getElementById("btnSample").onclick = () => {
+    const { dFmt } = updateWeekNotice();
+    const now = nowTwDateObj();
+    const fmtAgo = mins => {
+      const t = new Date(now.getTime() - mins * 60000);
+      return `${dFmt} ${pad2(t.getUTCHours())}:${pad2(t.getUTCMinutes())}:${pad2(t.getUTCSeconds())}`;
+    };
+    state.records = [
+      [fmtAgo(24), "平板槓鈴臥推", "胸 (Chest)", "肩、手臂", 72.5, 8, 4, 8.5, 2320.0, 91.8],
+      [fmtAgo(16), "傳統硬舉", "腿 (Legs)", "背、核心", 100.0, 5, 4, 8.5, 2000.0, 116.7],
+      [fmtAgo(8), "槓鈴划船", "背 (Back)", "手臂、核心", 62.5, 10, 4, 8.0, 2500.0, 83.3],
+      [fmtAgo(0), "啞鈴肩推", "肩 (Shoulders)", "手臂、核心", 18.0, 10, 4, 8.0, 720.0, 24.0],
+    ];
+    const todaySum = state.records.reduce((a, r) => a + Number(r[8]), 0);
+    document.getElementById("statusBox").textContent =
+      `📋 已載入 ${dFmt} 複合動作範例課表（4 項動作，累積容量 ${fmtNum(todaySum, 1)} kg），可切換 3D「恢復狀態／全身熱度」或關閉高亮舒適檢視！`;
+
+    refreshAllViews({
+      activeMuscle: "胸 (Chest)",
+      secondaryMuscles: ["肩 (Shoulders)", "手臂 (Arms)"],
+      activeExercise: "平板槓鈴臥推",
+      defaultMode: "heat",
+      refDateStr: dFmt,
+    });
+  };
+
+  // Load 4-week Demo History
+  document.getElementById("btnDemoHist").onclick = () => {
+    const { date: refD } = parseDateSafe(document.getElementById("trainDateInput").value || todayTwStr());
+    const thisMonday = getMondayUTC(refD);
+    const weeklyTemplates = [
+      [3, [
+        [0, 3400, 7.5, { "胸 (Chest)": 1800, "背 (Back)": 300, "腿 (Legs)": 0, "肩 (Shoulders)": 700, "手臂 (Arms)": 600, "核心 (Core)": 0 }],
+        [2, 3500, 7.5, { "胸 (Chest)": 0, "背 (Back)": 2300, "腿 (Legs)": 400, "肩 (Shoulders)": 200, "手臂 (Arms)": 400, "核心 (Core)": 200 }],
+        [4, 3300, 7.5, { "胸 (Chest)": 900, "背 (Back)": 200, "腿 (Legs)": 1800, "肩 (Shoulders)": 100, "手臂 (Arms)": 0, "核心 (Core)": 300 }],
+      ]],
+      [2, [
+        [0, 3800, 8.0, { "胸 (Chest)": 2100, "背 (Back)": 300, "腿 (Legs)": 0, "肩 (Shoulders)": 800, "手臂 (Arms)": 600, "核心 (Core)": 0 }],
+        [2, 3750, 8.0, { "胸 (Chest)": 0, "背 (Back)": 2500, "腿 (Legs)": 450, "肩 (Shoulders)": 200, "手臂 (Arms)": 400, "核心 (Core)": 200 }],
+        [4, 3600, 8.0, { "胸 (Chest)": 1000, "背 (Back)": 200, "腿 (Legs)": 1900, "肩 (Shoulders)": 200, "手臂 (Arms)": 0, "核心 (Core)": 300 }],
+      ]],
+      [1, [
+        [0, 4200, 8.5, { "胸 (Chest)": 2400, "背 (Back)": 300, "腿 (Legs)": 0, "肩 (Shoulders)": 900, "手臂 (Arms)": 600, "核心 (Core)": 0 }],
+        [2, 4150, 8.7, { "胸 (Chest)": 0, "背 (Back)": 2800, "腿 (Legs)": 450, "肩 (Shoulders)": 250, "手臂 (Arms)": 450, "核心 (Core)": 200 }],
+        [4, 3900, 8.6, { "胸 (Chest)": 1200, "背 (Back)": 250, "腿 (Legs)": 1800, "肩 (Shoulders)": 250, "手臂 (Arms)": 100, "核心 (Core)": 300 }],
+      ]],
+    ];
+
+    const rows = [];
+    for (const [weeksAgo, sessions] of weeklyTemplates) {
+      const wkMon = addDaysUTC(thisMonday, -weeksAgo * 7);
+      for (const [dayOff, vol, rpe, mDict] of sessions) {
+        const d = addDaysUTC(wkMon, dayOff);
+        const ds = formatDateUTC(d);
+        const { weekStartStr, weekLabel } = getISOWeekInfo(d);
+        rows.push({
+          Date: ds, Saved_At: `${ds} 20:30:00`, Week_Start: weekStartStr, Week: weekLabel,
+          Exercises: 4, Total_Volume_kg: vol, Avg_RPE: rpe, ...mDict,
+        });
+      }
+    }
+
+    const dPrev2 = new Date(Math.max(thisMonday.getTime(), addDaysUTC(refD, -2).getTime()));
+    const dPrev1 = new Date(Math.max(thisMonday.getTime(), addDaysUTC(refD, -1).getTime()));
+    const curSessions = [
+      [dPrev2, 4400, 8.8, { "胸 (Chest)": 0, "背 (Back)": 400, "腿 (Legs)": 3200, "肩 (Shoulders)": 0, "手臂 (Arms)": 200, "核心 (Core)": 600 }],
+      [dPrev1, 5100, 9.2, { "胸 (Chest)": 2400, "背 (Back)": 1400, "腿 (Legs)": 0, "肩 (Shoulders)": 750, "手臂 (Arms)": 550, "核心 (Core)": 0 }],
+    ];
+    for (const [d, vol, rpe, mDict] of curSessions) {
+      const ds = formatDateUTC(d);
+      const { weekStartStr, weekLabel } = getISOWeekInfo(d);
+      rows.push({
+        Date: ds, Saved_At: `${ds} 20:45:00`, Week_Start: weekStartStr, Week: weekLabel,
+        Exercises: 4, Total_Volume_kg: vol, Avg_RPE: rpe, ...mDict,
+      });
+    }
+
+    rows.sort((a, b) => a.Date.localeCompare(b.Date) || a.Saved_At.localeCompare(b.Saved_At));
+    state.dailyRows = rows;
+    state.records = [];
+    const dFmt = formatDateUTC(refD);
+    document.getElementById("statusBox").textContent =
+      "🚀 已載入近 4 週真實日期歷程！3D 模型已切換至「🔋 恢復狀態（高亮關閉，視覺最舒適）」，頂部超負荷進度條與 GitHub 打卡熱力圖皆已同步更新！";
+
+    refreshAllViews({
+      activeMuscle: "",
+      secondaryMuscles: [],
+      activeExercise: "",
+      defaultMode: "recovery",
+      refDateStr: dFmt,
+    });
+  };
+
+  // Undo & Clear
+  document.getElementById("btnUndo").onclick = () => {
+    const { dFmt } = updateWeekNotice();
+    if (!state.records.length) {
+      document.getElementById("statusBox").textContent = "ℹ️ 目前沒有可刪除的動作。";
+      return;
+    }
+    const removed = state.records.pop()[1];
+    document.getElementById("statusBox").textContent = `↩️ 已刪除最後一筆動作【${removed}】。`;
+    if (state.records.length) {
+      const last = state.records[state.records.length - 1];
+      refreshAllViews({
+        activeMuscle: last[2],
+        secondaryMuscles: parseSecondaryFromLabel(last[3]),
+        activeExercise: last[1],
+        refDateStr: dFmt,
+      });
+    } else {
+      refreshAllViews({ activeMuscle: "", secondaryMuscles: [], activeExercise: "", refDateStr: dFmt });
+    }
+  };
+
+  document.getElementById("btnClear").onclick = () => {
+    const { dFmt } = updateWeekNotice();
+    state.records = [];
+    document.getElementById("statusBox").textContent = "🧹 已清空本日暫存動作明細。";
+    refreshAllViews({ activeMuscle: "", secondaryMuscles: [], activeExercise: "", defaultMode: "recovery", refDateStr: dFmt });
+  };
+
+  // Save Day
+  document.getElementById("btnSaveDay").onclick = () => {
+    const { dObj, dFmt } = updateWeekNotice();
+    if (!state.records.length) {
+      document.getElementById("statusBox").textContent = "⚠️ 本日尚未加入任何動作，請先新增動作再結算！";
+      return;
+    }
+    const wdfBefore = buildWeeklyRows();
+    const { weekStartStr: ws, weekLabel: wl } = getISOWeekInfo(dObj);
+    const prevWeeks = new Set(wdfBefore.map(w => w.Week_Start));
+    const isNewWeek = prevWeeks.size > 0 && !prevWeeks.has(ws);
+
+    const daySum = Math.round(state.records.reduce((a, r) => a + Number(r[8]), 0) * 10) / 10;
+    const avgRpe = Math.round((state.records.reduce((a, r) => a + Number(r[7]), 0) / state.records.length) * 10) / 10;
+    const muscleTotals = computeMuscleVolumesFromRecords(state.records);
+    const newRow = {
+      Date: dFmt,
+      Saved_At: nowDatetimeStr(),
+      Week_Start: ws,
+      Week: wl,
+      Exercises: state.records.length,
+      Total_Volume_kg: daySum,
+      Avg_RPE: avgRpe,
+      ...muscleTotals,
+    };
+
+    state.dailyRows.push(newRow);
+    state.dailyRows.sort((a, b) => a.Date.localeCompare(b.Date) || a.Saved_At.localeCompare(b.Saved_At));
+    state.records = [];
+
+    const wdfAfter = buildWeeklyRows();
+    const curWk = wdfAfter.find(w => w.Week_Start === ws);
+    const fatigue = computeFatigueStatus(wdfAfter, []);
+    let status;
+    if (isNewWeek) {
+      const prevVol = wdfAfter.length >= 2 ? wdfAfter[wdfAfter.length - 2].Total_Volume_kg : 0;
+      status = `🚀 【自動跨週成功！${dFmt} 本日結算完成】本日 ${fmtNum(daySum, 1)} kg 已寫入新週次 ${wl}（上一週 ${fmtNum(prevVol)} kg）｜${fatigue.title}`;
+    } else if (wdfAfter.length === 1 && curWk.Train_Days === 1) {
+      status = `🎉 【${dFmt} 本日結算完成】總容量 ${fmtNum(daySum, 1)} kg｜平均 RPE ${avgRpe.toFixed(1)}，已建立 ${wl} 首筆紀錄！`;
+    } else {
+      status = `💾 【${dFmt} 本日結算完成】本日 +${fmtNum(daySum, 1)} kg 已累加至 ${wl}（本週累計 ${curWk.Train_Days} 天、週總容量 ${fmtNum(curWk.Total_Volume_kg, 1)} kg）｜${fatigue.title}`;
+    }
+    document.getElementById("statusBox").textContent = status;
+
+    refreshAllViews({
+      activeMuscle: "",
+      secondaryMuscles: [],
+      activeExercise: "",
+      defaultMode: "recovery",
+      refDateStr: dFmt,
+    });
+  };
+
+  // Manual Sync
+  document.getElementById("btnManualSync").onclick = () => {
+    const { dObj, dFmt } = updateWeekNotice();
+    const wdf = buildWeeklyRows();
+    const { rolled } = checkWeekRolloverNotice(wdf, dFmt);
+    const ts = nowDatetimeStr();
+    let msg;
+    if (!wdf.length) {
+      msg = `🔄 [${ts}] 手動同步完成：目前尚無已結算紀錄（目前週次：${getISOWeekInfo(dObj).weekLabel}）。`;
+    } else if (rolled) {
+      msg = `🔄 [${ts}] 手動同步完成！偵測距離上次紀錄已跨週，共彙整 ${wdf.length} 週、${state.dailyRows.length} 筆每日紀錄。`;
+    } else {
+      const latest = wdf[wdf.length - 1];
+      msg = `🔄 [${ts}] 手動更新完成！共彙整 ${wdf.length} 週、${state.dailyRows.length} 筆每日紀錄；最新週 ${latest.Week} 累積 ${fmtNum(latest.Total_Volume_kg, 1)} kg（${latest.Train_Days} 天）。`;
+    }
+    document.getElementById("syncStatusBox").value = msg;
+    refreshAllViews({ reorient: false });
+  };
+
+  // Reset All
+  document.getElementById("btnReset").onclick = () => {
+    if (!confirm("確定要清空所有每日與跨週訓練紀錄嗎？")) return;
+    state.dailyRows = [];
+    state.records = [];
+    state.aiPlanRows = [];
+    state.aiPlanImportRecords = [];
+    const todayS = todayTwStr();
+    document.getElementById("trainDateInput").value = todayS;
+    document.getElementById("statusBox").textContent = "🔄 每日與跨週資料庫已全部清空！日期已重置為今日。";
+    refreshAllViews({
+      activeMuscle: "胸 (Chest)",
+      secondaryMuscles: ["肩 (Shoulders)", "手臂 (Arms)"],
+      activeExercise: "平板槓鈴臥推",
+      defaultMode: "focus",
+      refDateStr: todayS,
+    });
+  };
+
+  // CSV Exports
+  document.getElementById("btnExportWeekly").onclick = () => exportCsv("weekly_training_summary.csv", WEEKLY_COLS, buildWeeklyRows());
+  document.getElementById("btnExportDaily").onclick = () => exportCsv("daily_training_log.csv", DAILY_COLS, state.dailyRows);
+
+  // Tab 3 AI Events
+  document.getElementById("btnGenAI").onclick = generateAIAdvice;
+  document.getElementById("btnImportPlan").onclick = () => {
+    if (!state.aiPlanImportRecords.length) {
+      document.getElementById("importStatusBox").value = "⚠️ 請先點擊「✨ 生成 AI 診斷與下週課表」後再匯入！";
+      return;
+    }
+    const { dFmt } = updateWeekNotice();
+    const nowS = `${dFmt} ${nowTimeStr()}`;
+    state.records = state.aiPlanImportRecords.map(r => [nowS, ...r.slice(1)]);
+    const totalV = state.records.reduce((a, r) => a + Number(r[8]), 0);
+    const first = state.records[0];
+    document.getElementById("importStatusBox").value =
+      `⚡ [${nowS}] 已成功匯入 AI 教練生成的 ${state.records.length} 項課表（預估總容量 ${fmtNum(totalV, 1)} kg），3D 人體已同步更新！`;
+    document.getElementById("statusBox").textContent = document.getElementById("importStatusBox").value;
+    refreshAllViews({
+      activeMuscle: first[2],
+      secondaryMuscles: parseSecondaryFromLabel(first[3]),
+      activeExercise: first[1],
+      defaultMode: "focus",
+      refDateStr: dFmt,
+    });
+  };
+
+  document.getElementById("btnChatSend").onclick = () => sendCoachChat(document.getElementById("chatInput").value);
+  document.getElementById("chatInput").addEventListener("keydown", e => {
+    if (e.key === "Enter") sendCoachChat(document.getElementById("chatInput").value);
+  });
+  document.getElementById("qBtn0").onclick = () => sendCoachChat("依據我目前的恢復狀態，今天最適合練哪裡？");
+  document.getElementById("qBtn1").onclick = () => sendCoachChat("我右肩最近有點痠，臥推可以換成什麼動作？");
+  document.getElementById("qBtn2").onclick = () => sendCoachChat("幫我分析目前哪個肌群最弱、推拉是否平衡？");
+  document.getElementById("qBtn3").onclick = () => sendCoachChat("我這週覺得超累，下週需要安排減壓週嗎？");
+  document.getElementById("qBtn4").onclick = () => sendCoachChat("如果只有 30 分鐘，幫我把下週課表濃縮成精華版！");
+
+  // Initial Render
+  renderChat();
+  refreshAllViews({
+    activeMuscle: "胸 (Chest)",
+    secondaryMuscles: ["肩 (Shoulders)", "手臂 (Arms)"],
+    activeExercise: "平板槓鈴臥推",
+    defaultMode: "focus",
+    refDateStr: initToday,
+  });
+
+  // Load Three.js & Plotly.js with CDN fallbacks
+  loadScriptWithFallback([
+    "https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js",
+    "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js",
+  ], 0, ok => {
+    if (!ok || typeof THREE === "undefined") {
+      document.getElementById("canvasWrap").innerHTML =
+        '<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#94a3b8;padding:20px;text-align:center;">3D 引擎載入受限，您仍可點擊下方肌群標籤檢視解剖與恢復狀態。</div>';
+      return;
+    }
+    initThreeScene();
+  });
+
+  loadScriptWithFallback([
+    "https://cdn.plot.ly/plotly-2.35.2.min.js",
+    "https://cdnjs.cloudflare.com/ajax/libs/plotly.js/2.35.2/plotly.min.js",
+  ], 0, ok => {
+    if (ok && typeof Plotly !== "undefined") {
+      plotlyReady = true;
+      renderCharts();
+    }
+  });
+}
+
+window.addEventListener("DOMContentLoaded", initUI);
+</script>
+</body>
+</html>
